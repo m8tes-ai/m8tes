@@ -948,6 +948,7 @@ class Runs:
         status: str | None = None,
         trigger_source: Literal["manual", "trigger", "schedule"] | None = None,
         created_after: str | datetime | None = None,
+        created_before: str | datetime | None = None,
         started_by_teammate_id: int | None = None,
         q: str | None = None,
         team_id: int | None = None,
@@ -970,7 +971,9 @@ class Runs:
         keeps runs created strictly after that instant (an ISO 8601 string or a
         ``datetime``; one without an offset is read as UTC). With
         ``trigger_source="schedule"`` it answers "what ran today" without paging the whole
-        history. ``started_by_teammate_id`` keeps the runs that agent started from inside
+        history. ``created_before`` is the other end, strictly before the instant; with
+        ``created_after`` it names a window, one day without paging past every newer run.
+        ``started_by_teammate_id`` keeps the runs that agent started from inside
         one of its own runs (``run.started_by.teammate_id``).
 
         ``q`` finds a run again: it keeps the runs whose mate name, task name, first
@@ -1010,6 +1013,11 @@ class Runs:
             created_after=(
                 created_after.isoformat() if isinstance(created_after, datetime) else created_after
             ),
+            created_before=(
+                created_before.isoformat()
+                if isinstance(created_before, datetime)
+                else created_before
+            ),
             started_by_teammate_id=started_by_teammate_id,
             q=q,
             team_id=team_id,
@@ -1036,6 +1044,7 @@ class Runs:
                 status=status,
                 trigger_source=trigger_source,
                 created_after=created_after,
+                created_before=created_before,
                 started_by_teammate_id=started_by_teammate_id,
                 q=q,
                 team_id=team_id,

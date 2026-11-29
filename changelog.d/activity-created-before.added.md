@@ -1,0 +1,1 @@
+- `client.runs.list(created_before=...)` keeps runs created strictly before an instant (an ISO 8601 string or a `datetime`). With `created_after` it names a window, so you can ask for one day without paging past every newer run.

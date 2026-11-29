@@ -1465,6 +1465,35 @@ class TestRuns:
         assert params["started_by_teammate_id"] == "3450"
 
     @responses.activate
+    def test_list_created_before_rides_the_wire_with_created_after_and_survives_pagination(
+        self, http
+    ):
+        responses.add(
+            responses.GET,
+            f"{BASE}/runs/",
+            json={"data": [{"id": 1}], "has_more": True, "next_starting_after": 1},
+        )
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [{"id": 2}], "has_more": False})
+        page = Runs(http).list(
+            created_after=datetime(2026, 11, 12, 0, 0, tzinfo=UTC),
+            created_before="2026-11-13T00:00:00Z",
+            limit=1,
+        )
+        list(page.auto_paging_iter())
+        assert len(responses.calls) == 2
+        for call in responses.calls:
+            assert call.request.params["created_after"] == "2026-11-12T00:00:00+00:00"
+            assert call.request.params["created_before"] == "2026-11-13T00:00:00Z"
+
+    @responses.activate
+    def test_list_created_before_datetime_is_sent_as_iso_and_default_omits_it(self, http):
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
+        Runs(http).list(created_before=datetime(2026, 11, 13, 0, 0, tzinfo=UTC))
+        assert responses.calls[0].request.params["created_before"] == "2026-11-13T00:00:00+00:00"
+        Runs(http).list()
+        assert "created_before" not in responses.calls[1].request.params
+
+    @responses.activate
     def test_list_q_and_team_id_ride_the_wire_and_survive_pagination(self, http):
         responses.add(
             responses.GET,
