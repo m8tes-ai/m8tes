@@ -1,0 +1,1 @@
+- `m8tes auth logout` (and `AuthService.logout()`) ends only the session it was called with, so signing out on one machine no longer signs out the others. `m8tes auth logout` now says so. To end every session, call `client.account.revoke_sessions()`.

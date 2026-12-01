@@ -38,6 +38,9 @@ class Account:
     def revoke_sessions(self) -> dict[str, Any]:
         """Sign the account out everywhere: end every session, on every device.
 
+        `m8tes auth logout` ends only the session it is called with. This ends all of
+        them, the caller's own included.
+
         The revocation path for an account that has no password to change — an SSO-only
         account (Google sign-in) previously had to run a password RESET, which is treated
         as an account takeover and destroys every API key and webhook token with it.

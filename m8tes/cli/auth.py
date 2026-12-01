@@ -408,14 +408,14 @@ class AuthCLI:
         # the wrong session.
         api_key_to_use = getattr(self.client, "api_key", None) or saved_api_key
         try:
-            print("🔄 Invalidating token on server...")
+            print("🔄 Ending this session on the server...")
             service = self._session_service(
                 api_key=api_key_to_use,
                 # Comparing what we already hold — no extra credential read.
                 profile_bound=api_key_to_use == saved_api_key,
             )
             if service.logout():
-                print("✅ Token invalidated on server")
+                print("✅ This session ended on the server (other devices stay signed in)")
         except Exception as e:
             print(f"⚠️  Could not invalidate token: {e}")
 

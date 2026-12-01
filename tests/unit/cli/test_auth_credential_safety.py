@@ -189,7 +189,7 @@ class TestLogoutRevokesTheActiveCredential:
         cli.logout_interactive()
 
         cli._session_service.assert_called_once_with(api_key="jwt_explicit", profile_bound=False)
-        assert "✅ Token invalidated on server" in capsys.readouterr().out
+        assert "✅ This session ended on the server" in capsys.readouterr().out
 
     def test_saved_key_used_when_no_client_key(self):
         cli = AuthCLI(client=None, base_url="http://127.0.0.1:9")

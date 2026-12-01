@@ -124,7 +124,10 @@ class AuthService:
 
     def logout(self) -> bool:
         """
-        Logout by invalidating current token.
+        Log out by ending this session (the one this client's token belongs to).
+
+        Other sessions on the account, on other devices, stay signed in. To end every
+        session, call `client.account.revoke_sessions()`.
 
         Returns:
             True if logout successful
