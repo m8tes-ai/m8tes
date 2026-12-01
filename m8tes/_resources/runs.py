@@ -738,10 +738,10 @@ class Runs:
         instructions: str | None = None,
         user_id: str | None = None,
         metadata: dict | None = None,
-        memory: bool = True,
-        history: bool = True,
-        task_setup_tools: bool = True,
-        feedback: bool = True,
+        memory: bool | None = None,
+        history: bool | None = None,
+        task_setup_tools: bool | None = None,
+        feedback: bool | None = None,
         human_in_the_loop: bool | None = None,
         permission_mode: str | None = None,
         model: str | None = None,
@@ -751,6 +751,8 @@ class Runs:
         output_schema: dict | None = None,
         max_turns: int | None = None,
         skill: str | None = None,
+        files: _list | None = None,
+        idempotency_key: str | None = None,
         on_approval: Callable[[PermissionRequest], str] | None = None,
         on_question: Callable[[PermissionRequest], dict[str, str]] | None = None,
         poll_interval: float = 2.0,
@@ -758,6 +760,11 @@ class Runs:
         raise_on_error: bool = False,
     ) -> Run:
         """Create a run and wait until it completes. Returns the finished Run.
+
+        Built-in tool toggles (``memory``, ``history``, ``task_setup_tools``, ``feedback``)
+        follow the agent's own setting unless you pass one, exactly as in ``create()``.
+        ``files=`` attaches files the agent can read and ``idempotency_key=`` makes a retry
+        of this call safe, both as in ``create()``.
 
         Pass on_approval= and on_question= to handle human-in-the-loop pauses inline.
         Without callbacks, HITL runs will raise RuntimeError when they pause for input.
@@ -794,6 +801,8 @@ class Runs:
                 output_schema=output_schema,
                 max_turns=max_turns,
                 skill=skill,
+                files=files,
+                idempotency_key=idempotency_key,
             ),
         )
         # Preserve email_address from initial response — GET /runs/{id} doesn't return it

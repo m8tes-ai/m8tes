@@ -1,0 +1,1 @@
+- `runs.create_and_wait()` no longer forces `memory`, `history`, `task_setup_tools` and `feedback` on. An agent that had turned one off got it back for every run started this way; they now follow the agent, as `runs.create()` already did. It also takes `files=` and `idempotency_key=` like `runs.create()`, so a retried call can reuse its key.

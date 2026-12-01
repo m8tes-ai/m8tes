@@ -2053,6 +2053,43 @@ class TestRunConvenienceHelpers:
         assert body["stream"] is False
 
     @responses.activate
+    def test_create_and_wait_leaves_built_in_tool_toggles_to_the_agent(self, http):
+        """Unset toggles stay out of the body (create() does the same), so an agent that turned
+        memory or history off keeps it off. They were forced to True before."""
+        responses.add(responses.POST, f"{BASE}/runs/", json={"id": 1, "status": "running"})
+        responses.add(responses.GET, f"{BASE}/runs/1", json={"id": 1, "status": "completed"})
+        Runs(http).create_and_wait(message="Do X")
+        body = json.loads(responses.calls[0].request.body)
+        for key in ("memory", "history", "task_setup_tools", "feedback"):
+            assert key not in body, key
+
+    @responses.activate
+    def test_create_and_wait_sends_a_toggle_the_caller_turned_off(self, http):
+        responses.add(responses.POST, f"{BASE}/runs/", json={"id": 1, "status": "running"})
+        responses.add(responses.GET, f"{BASE}/runs/1", json={"id": 1, "status": "completed"})
+        Runs(http).create_and_wait(message="Do X", memory=False, history=False)
+        body = json.loads(responses.calls[0].request.body)
+        assert body["memory"] is False
+        assert body["history"] is False
+
+    @responses.activate
+    def test_create_and_wait_forwards_idempotency_key_and_files(self, http):
+        """Both are accepted by create(); the docs tell readers to pass their own key to survive
+        a restart, and create_and_wait could not take it."""
+        responses.add(
+            responses.POST, f"{BASE}/runs/with-files", json={"id": 1, "status": "running"}
+        )
+        responses.add(responses.GET, f"{BASE}/runs/1", json={"id": 1, "status": "completed"})
+        Runs(http).create_and_wait(
+            message="Summarize",
+            files=[("data.csv", b"a,b\n1,2\n")],
+            idempotency_key="job-7",
+        )
+        req = responses.calls[0].request
+        assert req.headers["Idempotency-Key"] == "job-7"
+        assert "multipart/form-data" in req.headers["Content-Type"]
+
+    @responses.activate
     def test_create_and_wait_forwards_user_id_on_poll(self, http):
         """Strict mode needs user_id on every GET /runs/{id} — create_and_wait must not drop it."""
         responses.add(responses.POST, f"{BASE}/runs/", json={"id": 1, "status": "running"})
