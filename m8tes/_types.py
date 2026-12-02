@@ -902,6 +902,8 @@ class Run:
     # resume and retry; None until its first turn, and while a provider switch sets them aside.
     model: str | None = None
     effort: str | None = None
+    # Seconds a turn's saved conversation (its prompt cache) stays warm: 300 or 3600.
+    prompt_cache_ttl_seconds: int | None = None
     run_mode: str | None = None
     archived: bool = False
     share_token: str | None = None
@@ -1020,6 +1022,7 @@ class Run:
             billing_surface=data.get("billing_surface") or "platform",
             model=data.get("model"),
             effort=data.get("effort"),
+            prompt_cache_ttl_seconds=data.get("prompt_cache_ttl_seconds"),
             run_mode=data.get("run_mode"),
             archived=bool(data.get("archived", False)),
             share_token=data.get("share_token"),

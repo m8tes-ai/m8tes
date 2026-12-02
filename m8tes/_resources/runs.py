@@ -839,6 +839,8 @@ class Runs:
         on_question: Callable[[PermissionRequest], dict[str, str]] | None = None,
         poll_interval: float = 2.0,
         poll_timeout: float = 300.0,
+        model: str | None = None,
+        effort: str | None = None,
     ) -> Run:
         """Send a follow-up and wait until it completes. Returns the finished Run.
 
@@ -855,6 +857,8 @@ class Runs:
             feedback=feedback,
             human_in_the_loop=human_in_the_loop,
             reset_auto_recovery=reset_auto_recovery,
+            model=model,
+            effort=effort,
         )
         reply_run = cast(Run, run)
         # Queued replies wait on a run already executing — cancel would discard
@@ -1183,6 +1187,8 @@ class Runs:
         skill: str | None = None,
         reset_auto_recovery: bool = False,
         idempotency_key: str | None = None,
+        model: str | None = None,
+        effort: str | None = None,
     ) -> RunStream | Run:
         """Follow-up message on an existing run.
 
@@ -1215,6 +1221,13 @@ class Runs:
         ``create``) to attach documents to the follow-up; earlier uploads keep
         their names (a same-named re-upload gets a collision suffix).
 
+        Pass ``model`` (any id from ``client.models.list()``, on any provider) and/or
+        ``effort`` ("low" | "medium" | "high" | "xhigh" | "max") to switch the run from
+        this reply on. The run keeps the new choice for every later reply, resume and
+        retry. A switch starts the conversation fresh on the new model's prompt cache,
+        so the next reply is slower and costs more. A run whose current turn is still
+        executing refuses it (409), like the other overrides: send it when the turn ends.
+
         With stream=True (default): returns iterable RunStream of events.
         With stream=False: returns Run immediately (status="running").
             Poll GET /runs/{id} until status is terminal to get output.
@@ -1236,6 +1249,10 @@ class Runs:
             body["human_in_the_loop"] = human_in_the_loop
         if skill is not None:
             body["skill"] = skill
+        if model is not None:
+            body["model"] = model
+        if effort is not None:
+            body["effort"] = effort
         if reset_auto_recovery:
             body["reset_auto_recovery"] = True
         headers = idempotency_headers(idempotency_key)
