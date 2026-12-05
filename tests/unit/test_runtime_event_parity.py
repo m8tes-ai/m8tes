@@ -328,6 +328,12 @@ _ACKNOWLEDGED_SYSTEM_SUBTYPES = frozenset(
         "shell_cwd",
         "voice_call_talk",
         "late_allow_not_run",
+        # Claude Agent SDK 0.2.190 — `ready_idle` (self-hosted runner idle),
+        # `subagent_file_changes` (a subagent's changed-files summary) and `ui_audio`
+        # (terminal audio) are inert for an API consumer.
+        "ready_idle",
+        "subagent_file_changes",
+        "ui_audio",
     }
 )
 
