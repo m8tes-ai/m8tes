@@ -42,7 +42,7 @@ def signup(
     Top up (https://m8tes.ai/developer) for the full catalog, or connect a model subscription
     for BYO. Wrong model while on the starter lane returns STARTER_LANE_MODEL_REQUIRED; a
     depleted balance returns TOKEN_BALANCE_DEPLETED with a topup_url. Email verification is
-    separate: once you can run, you can complete up to 25 runs before verifying; after that,
+    separate: once you can run, you can complete up to 3 runs before verifying; after that,
     runs fail with EMAIL_VERIFICATION_REQUIRED until the owner verifies/activates the account.
 
     ``require_end_user_id`` (strict multi-tenant mode): omit for the product default —
