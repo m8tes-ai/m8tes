@@ -31,6 +31,9 @@ class Account:
         Soft-delete: the account is deactivated immediately (every bearer credential
         revoked, billing canceled, automation stopped) and its data is erased
         after a grace period. Returns the API's status payload.
+
+        Needs a signed-in session token: an ``m8_`` API key gets
+        PermissionDeniedError (403), so a leaked key cannot close the account.
         """
         resp = self._http.request("DELETE", "/account")
         return cast("dict[str, Any]", resp.json())
