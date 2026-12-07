@@ -1,0 +1,1 @@
+- `client.triggers.list(include_last_run=True)` now also fills `Trigger.missed_occurrence_at`: the first time a schedule was due, after its newest run, that is more than an hour past with no run. A missed occurrence leaves no run behind, so this is where it shows.

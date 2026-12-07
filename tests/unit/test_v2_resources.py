@@ -2696,6 +2696,7 @@ class TestTriggers:
                         "enabled": False,
                         "pause_reason": "funding_required",
                         "failure_streak": 3,
+                        "missed_occurrence_at": "2026-12-07T06:00:00Z",
                         "last_run": {
                             "run_id": 99,
                             "status": "failed",
@@ -2715,6 +2716,7 @@ class TestTriggers:
         first, second = Triggers(http).list(type="schedule", include_last_run=True).data
         assert first.pause_reason == "funding_required"
         assert first.failure_streak == 3
+        assert first.missed_occurrence_at == "2026-12-07T06:00:00Z"
         assert isinstance(first.last_run, TriggerLastRun)
         assert first.last_run.run_id == 99
         assert first.last_run.failure_kind == "limit"
@@ -2724,6 +2726,7 @@ class TestTriggers:
         assert second.pause_reason is None
         assert second.last_run is None
         assert second.failure_streak is None
+        assert second.missed_occurrence_at is None
 
 
 # ── Apps ─────────────────────────────────────────────────────────────

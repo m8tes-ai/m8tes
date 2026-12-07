@@ -30,9 +30,10 @@ class Triggers:
         """List triggers across the account, optionally scoped or filtered.
 
         A schedule the system paused says why in ``pause_reason``. Pass
-        ``include_last_run=True`` to fill ``last_run`` and ``failure_streak`` on each
-        schedule: its newest run and how many scheduled occurrences failed in a row, from
-        the last 14 days. It is off by default because it reads run history.
+        ``include_last_run=True`` to fill ``last_run``, ``failure_streak`` and
+        ``missed_occurrence_at`` on each schedule: its newest run, how many scheduled
+        occurrences failed in a row, and the first due time that produced no run, from the
+        last 14 days. It is off by default because it reads run history.
         """
         params = _build_params(
             user_id=user_id,

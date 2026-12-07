@@ -1208,6 +1208,12 @@ class Trigger:
     #: occurrences failed in a row, newest first (last 14 days, at most 60 runs). 0 when
     #: the newest finished occurrence delivered. None when not asked for.
     failure_streak: int | None = None
+    #: Schedules only, and only with ``include_last_run=True``: the first time this
+    #: schedule was due, after its newest run (or after it was last switched on or edited),
+    #: that is more than an hour past with no run. ISO 8601. A missed occurrence leaves no
+    #: run behind, so this is where it shows. None when every due time produced a run, for
+    #: paused, one-time and interval schedules, and when not asked for.
+    missed_occurrence_at: str | None = None
     url: str | None = None
     address: str | None = None
     # App trigger fields (Composio)
@@ -1236,6 +1242,7 @@ class Trigger:
             pause_reason=data.get("pause_reason"),
             last_run=TriggerLastRun.from_dict(data["last_run"]) if data.get("last_run") else None,
             failure_streak=data.get("failure_streak"),
+            missed_occurrence_at=data.get("missed_occurrence_at"),
             url=data.get("url"),
             address=data.get("address"),
             app=data.get("app"),
