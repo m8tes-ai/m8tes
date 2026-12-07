@@ -3247,6 +3247,35 @@ class TestDocuments:
 
         assert "user_id=cust_1" in responses.calls[0].request.url
 
+    @responses.activate
+    def test_list_carries_the_opening_text(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/documents",
+            json={"data": [{**self.document, "preview": "# Report\nFirst line"}], "has_more": False},
+            status=200,
+        )
+
+        page = Documents(http).list(scope="company")
+
+        assert page.data[0].preview == "# Report\nFirst line"
+
+    @responses.activate
+    def test_download_sends_format_and_returns_bytes(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/documents/7/download",
+            body=b"<html>slides</html>",
+            status=200,
+            content_type="text/html",
+        )
+
+        body = Documents(http).download(7, format="html", user_id="cust_1")
+
+        assert body == b"<html>slides</html>"
+        assert "format=html" in responses.calls[0].request.url
+        assert "user_id=cust_1" in responses.calls[0].request.url
+
 
 class TestGroups:
     group: ClassVar[dict] = {

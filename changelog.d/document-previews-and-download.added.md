@@ -1,0 +1,1 @@
+- `documents.download(document_id, format=...)` returns a document as its saved text (`"original"`), a presentable page (`"html"`) or a PDF (`"pdf"`). A markdown report written with `format: deck` comes back as a 16:9 slide deck as `"html"` or `"pdf"`. `documents.list()` rows carry `preview`, the opening 1,500 characters of each document.

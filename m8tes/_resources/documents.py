@@ -50,6 +50,26 @@ class Documents:
         )
         return DocumentDetail.from_dict(response.json())
 
+    def download(
+        self,
+        document_id: int,
+        *,
+        format: Literal["original", "html", "pdf"] = "original",
+        user_id: str | None = None,
+    ) -> bytes:
+        """Download one document. Returns raw bytes.
+
+        ``"original"`` is the saved text. For a markdown document, ``"html"`` is the presentable
+        page and ``"pdf"`` the branded document; a report written with ``format: deck`` comes
+        back as a 16:9 slide deck in both. ``"pdf"`` also works for plain text.
+        """
+        response = self._http.request(
+            "GET",
+            f"/documents/{seg(document_id)}/download",
+            params=_build_params(format=format, user_id=user_id),
+        )
+        return response.content
+
     def update(
         self,
         document_id: int,
