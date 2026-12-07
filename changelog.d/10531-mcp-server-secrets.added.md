@@ -1,0 +1,1 @@
+`mcp_servers.create()` and `mcp_servers.update()` take `secrets`, the named keys of a `multi_key` or `token_exchange` custom tool (an API that needs several keys at once, or a login that returns a short-lived token).

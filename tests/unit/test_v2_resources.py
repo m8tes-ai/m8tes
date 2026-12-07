@@ -3255,7 +3255,10 @@ class TestDocuments:
         responses.add(
             responses.GET,
             f"{BASE}/documents",
-            json={"data": [{**self.document, "preview": "# Report\nFirst line"}], "has_more": False},
+            json={
+                "data": [{**self.document, "preview": "# Report\nFirst line"}],
+                "has_more": False,
+            },
             status=200,
         )
 

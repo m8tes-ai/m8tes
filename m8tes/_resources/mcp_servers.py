@@ -51,6 +51,7 @@ class McpServers:
         auth_type: str = "none",
         auth_config: dict[str, Any] | None = None,
         secret: str | None = None,
+        secrets: dict[str, str] | None = None,
         description: str | None = None,
         user_id: str | None = None,
         auto_approve: bool = False,
@@ -59,7 +60,9 @@ class McpServers:
     ) -> McpServer:
         """Register a custom tool server. ``kind`` is rest_api (default), mcp_http,
         mcp_sse, or script. ``auth_type`` is one of none/bearer/custom_header/
-        api_key_in_url/oauth_token/oauth2; ``secret`` is write-only. ``kind=script`` takes
+        api_key_in_url/oauth_token/oauth2/multi_key/token_exchange; ``secret`` is write-only.
+        ``multi_key`` and ``token_exchange`` take their named keys in ``secrets`` instead
+        (``{"client_id": "...", "api_key": "..."}``). ``kind=script`` takes
         ``script_source`` and rejects ``user_id``."""
         body: dict[str, Any] = {
             "name": name,
@@ -73,6 +76,8 @@ class McpServers:
             body["tool_defs"] = tool_defs
         if secret is not None:
             body["secret"] = secret
+        if secrets is not None:
+            body["secrets"] = secrets
         if description is not None:
             body["description"] = description
         if user_id is not None:
@@ -103,6 +108,7 @@ class McpServers:
         auth_type: str | None = None,
         auth_config: dict[str, Any] | None = None,
         secret: Any = _UNSET,
+        secrets: dict[str, str] | None = None,
         tool_defs: builtins.list[dict[str, Any]] | None = None,
         description: str | None = None,
         status: str | None = None,
@@ -124,6 +130,8 @@ class McpServers:
             body["auth_config"] = auth_config
         if secret is not _UNSET:
             body["secret"] = secret  # None clears the stored secret
+        if secrets is not None:
+            body["secrets"] = secrets  # merged by name; {} clears every named key
         if tool_defs is not None:
             body["tool_defs"] = tool_defs
         if description is not None:
