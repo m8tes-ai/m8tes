@@ -2343,6 +2343,10 @@ class PermissionRequest:
     # `sha256`, and a source preview (never the whole source). Set on `create_custom_script`
     # and on a later call to a script tool.
     script: dict[str, str] | None = None
+    # Set when the gated call sends a message: `kind` (slack, email or message), `to`, `cc`,
+    # `subject`, the exact `text` (redacted, cut at 4,000 characters), `truncated`, `more`
+    # further sends in the same batch, `dm`, and a composed `heading` line.
+    outbound: dict[str, object] | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> PermissionRequest:
@@ -2373,6 +2377,7 @@ class PermissionRequest:
             resumed=data.get("resumed"),
             remembered=data.get("remembered"),
             script=data.get("script"),
+            outbound=data.get("outbound"),
         )
 
     @property

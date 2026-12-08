@@ -1,0 +1,1 @@
+- `PermissionRequest.outbound`: for a gated call that sends a message, who it goes to and the exact text, as the approval card shows them.
