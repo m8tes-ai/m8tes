@@ -451,6 +451,24 @@ class Agents:
         )
         return AgentRepoEnv.from_dict(resp.json())
 
+    def set_repo_env_key(
+        self,
+        agent_id: int,
+        repo_id: int,
+        key: str,
+        value: str,
+        *,
+        user_id: str | None = None,
+    ) -> AgentRepoEnv:
+        """Add or replace one stored secret, leaving the others as they are. Write-only."""
+        resp = self._http.request(
+            "PUT",
+            f"/agents/{seg(agent_id)}/repos/{seg(repo_id)}/env/{seg(key)}",
+            params=_build_params(user_id=user_id),
+            json={"value": value},
+        )
+        return AgentRepoEnv.from_dict(resp.json())
+
     def delete_repo_env_key(
         self, agent_id: int, repo_id: int, key: str, *, user_id: str | None = None
     ) -> None:

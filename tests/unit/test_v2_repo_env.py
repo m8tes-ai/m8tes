@@ -68,3 +68,13 @@ def test_from_dict_tolerates_an_empty_set():
     env = AgentRepoEnv.from_dict({"repo_id": 3, "keys": []})
     assert env.repo_id == 3
     assert env.keys == []
+
+
+@responses.activate
+def test_set_repo_env_key_puts_one_value_on_the_key_route():
+    responses.put(f"{BASE}/agents/1/repos/9/env/STRIPE_KEY", json=KEYS)
+    with M8tes(api_key="m8_test", base_url=BASE) as client:
+        result = client.agents.set_repo_env_key(1, 9, "STRIPE_KEY", "sk_test_value")
+    assert responses.calls[0].request.method == "PUT"
+    assert json.loads(responses.calls[0].request.body) == {"value": "sk_test_value"}
+    assert [k.key for k in result.keys] == ["DATABASE_URL", "STRIPE_KEY"]
