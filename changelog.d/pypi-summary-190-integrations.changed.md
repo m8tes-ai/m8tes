@@ -1,0 +1,1 @@
+- The PyPI summary says 190+ integrations, the same number as the README and m8tes.ai. It said 150+.

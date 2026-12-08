@@ -1,7 +1,7 @@
 [project]
 name = "m8tes"
 version = "4.50.0"
-description = "Python SDK for building autonomous AI agents with 150+ integrations, hosted execution, schedules, and human-in-the-loop"
+description = "Python SDK for building autonomous AI agents with 190+ integrations, hosted execution, schedules, and human-in-the-loop"
 readme = "README.md"
 requires-python = ">=3.11.9"
 license = "MIT"
