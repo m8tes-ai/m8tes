@@ -5387,7 +5387,7 @@ class TestV2Billing:
         assert isinstance(balance.critical_balance_threshold_micros, int)
 
     def test_topup_rejects_below_minimum(self, v2_client):
-        # The $5 minimum is enforced server-side before any Stripe call.
+        # The $10 minimum is enforced server-side before any Stripe call.
         with pytest.raises(ValidationError):
             v2_client.billing.topup(amount_cents=100)
 

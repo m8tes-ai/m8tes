@@ -380,6 +380,27 @@ class TestInvoices:
         )
         assert [t.has_invoice for t in balance.transactions] == [True, False]
 
+    def test_balance_carries_the_accounts_own_topup_limits(self):
+        """The maximum depends on the plan; the SDK must surface it, not assume $1,000."""
+        balance = Balance.from_dict(
+            {
+                "balance_micros": 1,
+                "balance_usd": "0.0000",
+                "currency": "usd",
+                "transactions": [],
+                "min_topup_cents": 1_000,
+                "max_topup_cents": 2_500_000,
+                "max_auto_reload_cents": 1_000_000,
+            }
+        )
+        assert balance.min_topup_cents == 1_000
+        assert balance.max_topup_cents == 2_500_000
+        assert balance.max_auto_reload_cents == 1_000_000
+        old_server = Balance.from_dict(
+            {"balance_micros": 1, "balance_usd": "0", "currency": "usd", "transactions": []}
+        )
+        assert old_server.max_topup_cents is None
+
 
 class TestReceipts:
     @responses.activate

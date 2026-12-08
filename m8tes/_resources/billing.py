@@ -217,14 +217,17 @@ class Billing:
         """Get your prepaid token balance + recent ledger (for prepaid-billed accounts).
 
         Balance is micro-USD; `balance_usd` is a rounded display string. Runs debit this
-        balance at official provider prices.
+        balance at the per-token prices on the models list (`models.list()`). The account's
+        top-up limits are `min_topup_cents`, `max_topup_cents` (depends on the plan) and
+        `max_auto_reload_cents`.
         """
         resp = self._http.request("GET", "/billing/balance")
         return Balance.from_dict(resp.json())
 
     def topup(self, *, amount_cents: int) -> str:
         """Start a Stripe Checkout to add token credit. Returns a URL to send the buyer to;
-        the balance is credited once payment completes ($5 min, $1M max)."""
+        the balance is credited once payment completes ($10 min; the max depends on your
+        plan, see `balance().max_topup_cents`; a new account can add up to $500 in 24 hours)."""
         resp = self._http.request("POST", "/billing/topup", json={"amount_cents": amount_cents})
         return str(resp.json()["checkout_url"])
 
@@ -244,9 +247,10 @@ class Billing:
         raises `BillingError` with `.code == "NO_SAVED_PAYMENT_METHOD"`.
         Disabling needs only `enabled=False`.
 
-        `amount_cents` runs from $5 to $10,000 per charge (deliberately lower than the
-        manual top-up ceiling — these charges happen off-session). At most one reload
-        fires per 6-hour window, and Stripe emails a receipt for each charge. Returns
+        `amount_cents` runs from $10 to your plan's `max_auto_reload_cents` (at most
+        $10,000) per charge. At most one reload fires per
+        6-hour window and at most three per 24 hours, auto-reload turns itself off after
+        two failed charges in a row, and Stripe emails a receipt for each charge. Returns
         the refreshed balance with the new settings.
         """
         body: dict = {"enabled": enabled}

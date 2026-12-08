@@ -2840,7 +2840,7 @@ class Balance:
     """Prepaid token balance + recent ledger (for accounts on prepaid billing).
 
     Balances are micro-USD (1e-6 USD); `balance_usd` is a rounded display string. Runs
-    debit this balance at official provider prices.
+    debit this balance at the per-token prices on the models list.
     """
 
     balance_micros: int
@@ -2859,6 +2859,10 @@ class Balance:
     # API signups get prepaid_api_starter_credit_cents; web stays at prepaid_starter_credit_cents.
     starter_credit_cents: int = 0
     has_paid_topup: bool = False
+    # This account's top-up limits, in cents. The maximum depends on the plan.
+    min_topup_cents: int | None = None
+    max_topup_cents: int | None = None
+    max_auto_reload_cents: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> Balance:
@@ -2874,6 +2878,9 @@ class Balance:
             auto_reload_amount_cents=data.get("auto_reload_amount_cents"),
             starter_credit_cents=data.get("starter_credit_cents", 0),
             has_paid_topup=data.get("has_paid_topup", False),
+            min_topup_cents=data.get("min_topup_cents"),
+            max_topup_cents=data.get("max_topup_cents"),
+            max_auto_reload_cents=data.get("max_auto_reload_cents"),
         )
 
 
