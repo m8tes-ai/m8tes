@@ -1,0 +1,1 @@
+- `Usage.concurrent_runs_limit` is documented as this account's limit, which on a paid plan is a default m8tes raises on request (support@m8tes.ai), not the most it can run. An account-scope `SANDBOX_CONCURRENCY_LIMIT` 429 on a paid plan carries `request_increase_email` in its details.

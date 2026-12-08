@@ -2735,9 +2735,10 @@ class Usage:
     trial_ends_at: str | None = None
     # True when the account bypasses run/cost gates (internal/test accounts).
     unlimited_runs: bool = False
-    # Runs executing right now, and how many may run at once (plan, prepaid-wallet
-    # lane, or per-account override). None = no cap. A new run past the cap gets a
-    # 429 SANDBOX_CONCURRENCY_LIMIT.
+    # Runs executing right now, and how many may run at once for this account (plan,
+    # prepaid-wallet lane, or a limit we set for it). None = no cap. On a paid plan it
+    # is a default we raise on request (support@m8tes.ai). A start past it waits for a
+    # slot or gets a 429 SANDBOX_CONCURRENCY_LIMIT.
     concurrent_runs: int = 0
     concurrent_runs_limit: int | None = None
 
