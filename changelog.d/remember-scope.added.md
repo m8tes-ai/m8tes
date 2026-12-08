@@ -1,0 +1,1 @@
+- `PermissionRequest.remember_scope`: one plain sentence, written by the server, for exactly what an Always allow on the card covers. `None` when `can_remember` is `False`.

@@ -1653,6 +1653,9 @@ class RunFile:
     #: "input" when the user attached the file, "output" when the mate made it, None when
     #: the run has no record of its uploads. Listings put outputs first.
     origin: Literal["input", "output"] | None = None
+    #: Hash of the stored copy of a finished run's file, None when none is stored. It is the
+    #: download's ETag; add `?v=<sha256>` to the download URL to cache it for good.
+    sha256: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> RunFile:
@@ -1661,6 +1664,7 @@ class RunFile:
             size=data["size"],
             label=data.get("label"),
             origin=data.get("origin"),
+            sha256=data.get("sha256"),
         )
 
 
@@ -2323,6 +2327,9 @@ class PermissionRequest:
     # the reviewed list, a field the rule does not know, a decision made each time). Written by
     # the server for the owner; show it where the control would be. None when it is offered.
     remember_blocked_reason: str | None = None
+    # One plain sentence for exactly what an Always allow on this card covers (which action,
+    # and whether any input is included). Written by the server; None when `can_remember` is False.
+    remember_scope: str | None = None
     # False when the "always allow" control should start UNTICKED (force-ask floor:
     # spend, access, destroy). The control stays available; the default is opt-in.
     remember_default: bool = True
@@ -2357,6 +2364,7 @@ class PermissionRequest:
             prose=data.get("prose"),
             can_remember=data.get("can_remember", True),
             remember_blocked_reason=data.get("remember_blocked_reason"),
+            remember_scope=data.get("remember_scope"),
             remember_default=data.get("remember_default", True),
             timeout_seconds=data.get("timeout_seconds", 55),
             resolved_at=data.get("resolved_at"),
