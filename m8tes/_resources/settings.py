@@ -76,7 +76,8 @@ class Settings:
         news), ``needs_you`` (only when you must act, or urgent) or ``off``. Sign-in, billing
         and security emails are not affected. ``quiet_weekends=True`` holds everything but
         urgent messages on Saturday and Sunday in ``contact_timezone`` (an IANA name; UTC
-        when unset); an approval a run waits on is sent after the weekend. ``contact_note`` is a wish the levels cannot express; mates read it.
+        when unset); an approval a run waits on is sent after the weekend. ``contact_note`` is
+        a wish the levels cannot express; mates read it.
         Pass ``None`` to clear either of the last two, or omit it to leave it.
         """
         body: dict = {}
