@@ -30,6 +30,7 @@ from ._resources import (
     ModelConnections,
     Models,
     Permissions,
+    RemovedContextItems,
     Runs,
     Settings,
     Skills,
@@ -97,6 +98,7 @@ class M8tes:
         self.feedback = FeedbackResource(self._http)
         self.agent_requests = AgentRequests(self._http)
         self.memories = Memories(self._http)
+        self.removed_context = RemovedContextItems(self._http)
         self.models = Models(self._http)
         self.model_connections = ModelConnections(self._http)
         self.permissions = Permissions(self._http)

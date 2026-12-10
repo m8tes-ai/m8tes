@@ -2168,6 +2168,46 @@ class Feedback:
 
 
 @dataclass
+class RemovedContext:
+    """Saved context an agent removed, restorable until ``restorable_until``."""
+
+    id: int
+    kind: str  # "memory", "document" or "learned_context"
+    label: str
+    content: str
+    removed_at: str
+    restorable_until: str
+    teammate_id: int | None = None
+    removed_by_run_id: int | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> RemovedContext:
+        return cls(
+            id=data["id"],
+            kind=data["kind"],
+            label=data["label"],
+            content=data["content"],
+            removed_at=data["removed_at"],
+            restorable_until=data["restorable_until"],
+            teammate_id=data.get("teammate_id"),
+            removed_by_run_id=data.get("removed_by_run_id"),
+        )
+
+
+@dataclass
+class RestoredContext:
+    """The memory or document that came back, under its new id."""
+
+    status: str
+    kind: str
+    id: int
+
+    @classmethod
+    def from_dict(cls, data: dict) -> RestoredContext:
+        return cls(status=data["status"], kind=data["kind"], id=data["id"])
+
+
+@dataclass
 class Memory:
     """A saved memory for an end-user."""
 

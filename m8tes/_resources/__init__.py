@@ -21,6 +21,7 @@ from .memories import Memories
 from .model_connections import ModelConnections
 from .models import Models
 from .permissions import Permissions
+from .removed_context import RemovedContextItems
 from .runs import Runs
 from .settings import Settings
 from .skills import Skills
@@ -57,6 +58,7 @@ __all__ = [
     "ModelConnections",
     "Models",
     "Permissions",
+    "RemovedContextItems",
     "Runs",
     "Settings",
     "Skills",
