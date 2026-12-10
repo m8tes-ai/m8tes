@@ -38,12 +38,12 @@ def signup(
     human — the agent never holds a login credential. Pass a ``password`` to create a normal
     account. ``product``: "api" (developer/prepaid) or "platform" (team product).
 
-    API signups get $1 promotional prepaid credit on deepseek-v4-1-flash (starter lane).
-    Top up (https://m8tes.ai/developer) for the full catalog, or connect a model subscription
-    for BYO. Wrong model while on the starter lane returns STARTER_LANE_MODEL_REQUIRED; a
-    depleted balance returns TOKEN_BALANCE_DEPLETED with a topup_url. Email verification is
-    separate: once you can run, you can complete up to 3 runs before verifying; after that,
-    runs fail with EMAIL_VERIFICATION_REQUIRED until the owner verifies/activates the account.
+    A new account starts at $0. Before the first ``user_id`` run, add funds with
+    ``client.billing.topup(amount_cents=1000)`` (from $10), or connect a model subscription
+    for your own development runs. A run with an empty balance returns
+    TOKEN_BALANCE_DEPLETED with a topup_url. Email verification is separate:
+    once you can run, you can complete up to 3 runs before verifying; after that, runs fail with
+    EMAIL_VERIFICATION_REQUIRED until the owner verifies/activates the account.
 
     ``require_end_user_id`` (strict multi-tenant mode): omit for the product default —
     ON for "api" signups (a forgotten ``user_id`` fails loudly instead of writing to the

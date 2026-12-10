@@ -2907,7 +2907,7 @@ class Balance:
     auto_reload_threshold_cents: int | None = None
     auto_reload_amount_cents: int | None = None
     # Promotional grant actually credited on this wallet (ledger), in cents — 0 if none.
-    # API signups get prepaid_api_starter_credit_cents; web stays at prepaid_starter_credit_cents.
+    # 0 for new accounts. Older API accounts can still hold a promotional grant.
     starter_credit_cents: int = 0
     has_paid_topup: bool = False
     # This account's top-up limits, in cents. The maximum depends on the plan.

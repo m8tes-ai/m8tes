@@ -1,0 +1,1 @@
+- A new account starts at $0: the $1 API test credit is no longer granted. The README and `signup()` docs now add funds (`client.billing.topup(amount_cents=1000)`) or connect a model subscription before the first run.
