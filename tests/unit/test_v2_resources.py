@@ -4570,3 +4570,86 @@ class TestSkills:
             "body": "b",
             "scope": "account",
         }
+
+
+# ── Agent requests ──────────────────────────────────────────────────
+
+
+_AGENT_REQUEST_ROW = {
+    "id": 7,
+    "run_id": 42,
+    "question": "Do the tests pass?",
+    "status": "open",
+    "created_at": "2026-12-10T12:00:00Z",
+}
+
+
+class TestAgentRequests:
+    @responses.activate
+    def test_list_sends_status_and_user_id(self, http):
+        from m8tes._resources.agent_requests import AgentRequests
+
+        responses.add(
+            responses.GET,
+            f"{BASE}/agent-requests",
+            json={"data": [_AGENT_REQUEST_ROW], "has_more": False},
+        )
+        page = AgentRequests(http).list(status="all", user_id="alice")
+        assert page.data[0].question == "Do the tests pass?"
+        url = responses.calls[0].request.url
+        assert "status=all" in url and "user_id=alice" in url
+
+    @responses.activate
+    def test_auto_paging_keeps_the_filters(self, http):
+        from m8tes._resources.agent_requests import AgentRequests
+
+        first = {**_AGENT_REQUEST_ROW, "id": 9}
+        responses.add(
+            responses.GET,
+            f"{BASE}/agent-requests",
+            json={"data": [first], "has_more": True, "next_starting_after": 9},
+        )
+        responses.add(
+            responses.GET,
+            f"{BASE}/agent-requests",
+            json={"data": [_AGENT_REQUEST_ROW], "has_more": False},
+        )
+        page = AgentRequests(http).list(status="answered", user_id="alice", limit=1)
+        assert [r.id for r in page.auto_paging_iter()] == [9, 7]
+        second = responses.calls[1].request.url
+        assert "starting_after=9" in second and "user_id=alice" in second
+        assert "status=answered" in second and "limit=1" in second
+
+    @responses.activate
+    def test_answer_posts_the_answer_and_scope(self, http):
+        from m8tes._resources.agent_requests import AgentRequests
+
+        responses.add(
+            responses.POST,
+            f"{BASE}/agent-requests/7/answer",
+            json={
+                **_AGENT_REQUEST_ROW,
+                "status": "answered",
+                "answer": "Yes",
+                "delivery": "queued",
+            },
+        )
+        req = AgentRequests(http).answer(7, answer="Yes", user_id="alice")
+        assert req.status == "answered" and req.delivery == "queued"
+        call = responses.calls[0].request
+        assert json.loads(call.body) == {"answer": "Yes"}
+        assert "user_id=alice" in call.url
+
+    @responses.activate
+    def test_create_and_get(self, http):
+        from m8tes._resources.agent_requests import AgentRequests
+
+        responses.add(responses.POST, f"{BASE}/agent-requests", json=_AGENT_REQUEST_ROW, status=201)
+        responses.add(responses.GET, f"{BASE}/agent-requests/7", json=_AGENT_REQUEST_ROW)
+        made = AgentRequests(http).create(run_id=42, question="Do the tests pass?", options=["Yes"])
+        assert json.loads(responses.calls[0].request.body) == {
+            "run_id": 42,
+            "question": "Do the tests pass?",
+            "options": ["Yes"],
+        }
+        assert AgentRequests(http).get(made.id).run_id == 42

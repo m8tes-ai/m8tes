@@ -2112,6 +2112,43 @@ AppConnection = AppConnectionInitiation
 
 
 @dataclass
+class AgentRequest:
+    """A question a mate asked the person's own agent, and its answer once there is one."""
+
+    id: int
+    run_id: int
+    question: str
+    status: str
+    created_at: str
+    teammate_id: int | None = None
+    options: list[str] | None = None
+    answer: str | None = None
+    answered_by: str | None = None
+    answered_at: str | None = None
+    user_id: str | None = None
+    delivery: str | None = None
+    delivery_note: str | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> AgentRequest:
+        return cls(
+            id=data["id"],
+            run_id=data["run_id"],
+            question=data["question"],
+            status=data["status"],
+            created_at=data.get("created_at", ""),
+            teammate_id=data.get("teammate_id"),
+            options=data.get("options"),
+            answer=data.get("answer"),
+            answered_by=data.get("answered_by"),
+            answered_at=data.get("answered_at"),
+            user_id=data.get("user_id"),
+            delivery=data.get("delivery"),
+            delivery_note=data.get("delivery_note"),
+        )
+
+
+@dataclass
 class Feedback:
     """Operator product feedback submitted to the m8tes team."""
 

@@ -1,6 +1,7 @@
 """Resource namespaces for the v2 developer SDK."""
 
 from .account import Account
+from .agent_requests import AgentRequests
 from .apps import Apps
 from .artifacts import Artifacts
 from .audit_logs import AuditLogs
@@ -34,6 +35,7 @@ from .webhooks import Webhooks
 
 __all__ = [
     "Account",
+    "AgentRequests",
     "AgentTemplates",
     "Agents",
     "Apps",

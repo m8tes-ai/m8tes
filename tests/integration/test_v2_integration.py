@@ -3554,6 +3554,35 @@ class TestPagination:
 
 
 @pytest.mark.integration
+class TestAgentRequests:
+    def test_ask_list_answer(self, v2_client):
+        t = v2_client.teammates.create(name=f"AskBot-{_uid()[:8]}")
+        run = None
+        try:
+            run = v2_client.runs.create(
+                teammate_id=t.id, message="seed for an agent request", stream=False
+            )
+            asked = v2_client.agent_requests.create(
+                run_id=run.id, question="Do the tests pass on your machine?", options=["Yes"]
+            )
+            assert asked.status == "open" and asked.options == ["Yes"]
+            assert asked.id in [r.id for r in v2_client.agent_requests.list(limit=50).data]
+            answered = v2_client.agent_requests.answer(asked.id, answer="Yes, all green.")
+            assert answered.status == "answered" and answered.delivery == "queued"
+            assert v2_client.agent_requests.get(asked.id).answer == "Yes, all green."
+        finally:
+            if run is not None:
+                with contextlib.suppress(Exception):
+                    v2_client.runs.cancel(run.id)
+            with contextlib.suppress(Exception):
+                v2_client.teammates.delete(t.id)
+
+    def test_unknown_request_is_not_found(self, v2_client):
+        with pytest.raises(NotFoundError):
+            v2_client.agent_requests.get(999999999)
+
+
+@pytest.mark.integration
 class TestErrorHandling:
     def test_not_found_teammate(self, v2_client):
         """404 mapped to NotFoundError with status_code."""

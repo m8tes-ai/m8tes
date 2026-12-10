@@ -8,6 +8,7 @@ from ._exceptions import AuthenticationError
 from ._http import DEFAULT_BASE_URL, HTTPClient
 from ._resources import (
     Account,
+    AgentRequests,
     Agents,
     AgentTemplates,
     Apps,
@@ -94,6 +95,7 @@ class M8tes:
         self.built_in_tools = BuiltInTools(self._http)
         self.mcp_servers = McpServers(self._http)
         self.feedback = FeedbackResource(self._http)
+        self.agent_requests = AgentRequests(self._http)
         self.memories = Memories(self._http)
         self.models = Models(self._http)
         self.model_connections = ModelConnections(self._http)
