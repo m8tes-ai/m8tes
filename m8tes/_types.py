@@ -2662,6 +2662,14 @@ class AccountSettings:
     result_notify_channel: str | None = None
     # How hard new runs think when nothing else names a depth. None = the platform default.
     default_effort: str | None = None
+    # What mates may send you outside the app: "all", "needs_you" or "off".
+    contact_email: str = "all"
+    contact_slack: str = "all"
+    # Only urgent messages on Saturday and Sunday in contact_timezone (None = UTC).
+    quiet_weekends: bool = False
+    contact_timezone: str | None = None
+    # Your own words about how to reach you, read by mates.
+    contact_note: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> AccountSettings:
@@ -2678,6 +2686,11 @@ class AccountSettings:
             preferred_approval_channel=data.get("preferred_approval_channel"),
             result_notify_channel=data.get("result_notify_channel"),
             default_effort=data.get("default_effort"),
+            contact_email=data.get("contact_email", "all"),
+            contact_slack=data.get("contact_slack", "all"),
+            quiet_weekends=data.get("quiet_weekends", False),
+            contact_timezone=data.get("contact_timezone"),
+            contact_note=data.get("contact_note"),
         )
 
 

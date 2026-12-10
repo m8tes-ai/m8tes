@@ -39,6 +39,11 @@ class Settings:
         preferred_approval_channel: str | None = None,
         result_notify_channel: str | None = None,
         default_effort: str | None = _UNSET,
+        contact_email: str | None = None,
+        contact_slack: str | None = None,
+        quiet_weekends: bool | None = None,
+        contact_timezone: str | None = _UNSET,
+        contact_note: str | None = _UNSET,
     ) -> AccountSettings:
         """Update account settings.
 
@@ -66,6 +71,13 @@ class Settings:
         runs at its own highest depth. It applies to runs in your own account only: runs for
         your end-users (``user_id``) keep the platform default. Pass ``None`` to return to
         the platform default, or omit it to leave it unchanged.
+        ``contact_email`` and ``contact_slack`` set what your mates may send you there, and the
+        platform enforces it on every send: ``all`` (asks, reports you expect and urgent
+        news), ``needs_you`` (only when you must act, or urgent) or ``off``. Sign-in, billing
+        and security emails are not affected. ``quiet_weekends=True`` holds everything but
+        urgent messages on Saturday and Sunday in ``contact_timezone`` (an IANA name; UTC
+        when unset); an approval a run waits on is sent after the weekend. ``contact_note`` is a wish the levels cannot express; mates read it.
+        Pass ``None`` to clear either of the last two, or omit it to leave it.
         """
         body: dict = {}
         if per_end_user_run_limit is not _UNSET:
@@ -92,5 +104,15 @@ class Settings:
             body["result_notify_channel"] = result_notify_channel
         if default_effort is not _UNSET:
             body["default_effort"] = default_effort
+        if contact_email is not None:
+            body["contact_email"] = contact_email
+        if contact_slack is not None:
+            body["contact_slack"] = contact_slack
+        if quiet_weekends is not None:
+            body["quiet_weekends"] = quiet_weekends
+        if contact_timezone is not _UNSET:
+            body["contact_timezone"] = contact_timezone
+        if contact_note is not _UNSET:
+            body["contact_note"] = contact_note
         resp = self._http.request("PATCH", "/settings/", json=body)
         return AccountSettings.from_dict(resp.json())
