@@ -965,7 +965,7 @@ class Runs:
         started_by_teammate_id: int | None = None,
         q: str | None = None,
         team_id: int | None = None,
-        sort: Literal["created", "priority"] | None = None,
+        sort: Literal["created", "priority", "recent"] | None = None,
         archived: Literal["exclude", "only", "include"] | None = None,
         exclude_platform_runs: bool | None = None,
         include_end_user_runs: bool | None = None,
@@ -975,8 +975,9 @@ class Runs:
     ) -> SyncPage[Run]:
         """List runs. task_id pulls one task's run history (e.g. a scheduled or
         webhook-triggered task's results); user_id scopes to one end-user.
-        sort: ``created`` (newest first, the default) or ``priority`` (runs waiting
-        on a human first).
+        sort: ``created`` (newest created first, the default), ``recent`` (newest
+        first by last activity for a finished run, creation otherwise) or ``priority``
+        (runs waiting on a human first).
 
         ``trigger_source`` keeps the runs one kind of start made: ``schedule`` (a schedule
         fired, a restart of a scheduled run included), ``manual`` (a person, the API, or
