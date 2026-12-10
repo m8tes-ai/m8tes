@@ -1104,7 +1104,7 @@ class Runs:
         resp = self._http.request("GET", "/runs/check", params=_build_params(user_id=user_id))
         return RunCheck.from_dict(resp.json())
 
-    def needs_you(self, *, user_id: str | None = None) -> NeedsYou:
+    def needs_you(self, *, user_id: str | None = None, limit: int | None = None) -> NeedsYou:
         """The runs waiting on a human, as a count plus the top few.
 
         Same visibility and same "needs a human" predicate as
@@ -1116,12 +1116,17 @@ class Runs:
         public-safe: a one-off task named after its own prompt is replaced with
         "<Mate> needs you" rather than echoed. Never assume the title is the task
         name a human typed, and use ``count`` rather than ``len(items)`` to decide
-        whether anything is waiting — ``items`` is capped.
+        whether anything is waiting — ``items`` is capped at three unless you pass
+        ``limit`` (1 to 50).
 
         Omitting ``user_id`` reads the account scope (``end_user_id IS NULL``);
         passing it narrows to that end-user.
         """
-        resp = self._http.request("GET", "/runs/needs-you", params=_build_params(user_id=user_id))
+        params = _build_params(user_id=user_id)
+        # Not through _build_params: it drops limit=20 as a default, and the default here is 3.
+        if limit is not None:
+            params["limit"] = limit
+        resp = self._http.request("GET", "/runs/needs-you", params=params)
         return NeedsYou.from_dict(resp.json())
 
     def activity(self, *, user_id: str | None = None) -> RunActivitySnapshot:

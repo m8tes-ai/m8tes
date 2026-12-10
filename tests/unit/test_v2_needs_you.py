@@ -19,6 +19,15 @@ _ITEM = {"run_id": 7, "title": "Ads Mate needs you", "mate_name": "Ads Mate"}
 
 
 @responses.activate
+def test_needs_you_sends_a_limit_only_when_asked():
+    responses.get(f"{BASE}/runs/needs-you", json={"count": 0, "items": []})
+    with M8tes(api_key="m8_test", base_url=BASE) as client:
+        client.runs.needs_you()
+        client.runs.needs_you(limit=20)
+    assert [call.request.url.partition("?")[2] for call in responses.calls] == ["", "limit=20"]
+
+
+@responses.activate
 def test_needs_you_returns_typed_items_and_sends_the_end_user_scope():
     responses.get(f"{BASE}/runs/needs-you", json={"count": 1, "items": [_ITEM]})
     with M8tes(api_key="m8_test", base_url=BASE) as client:
