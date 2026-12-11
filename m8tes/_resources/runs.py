@@ -972,6 +972,8 @@ class Runs:
         fields: Literal["summary"] | None = None,
         limit: int = 20,
         starting_after: int | None = None,
+        teammate_ids: _list[int] | None = None,
+        exclude_teammate_ids: _list[int] | None = None,
     ) -> SyncPage[Run]:
         """List runs. task_id pulls one task's run history (e.g. a scheduled or
         webhook-triggered task's results); user_id scopes to one end-user.
@@ -1016,7 +1018,14 @@ class Runs:
         Pass ``fields="summary"`` for a slim list projection (stamped closing
         headline only; skips the conversation_messages prose scan). Platform
         list UIs that need body excerpts should omit ``fields``.
+
+        ``teammate_ids`` keeps the runs of any of those mates and
+        ``exclude_teammate_ids`` leaves theirs out; up to 500 ids each. An empty
+        ``teammate_ids`` raises ``ValueError``: nothing would be sent, and the list
+        would come back unfiltered.
         """
+        if teammate_ids is not None and not teammate_ids:
+            raise ValueError("teammate_ids is empty. Pass at least one id, or omit it.")
         teammate_id = _resolve_agent_id(teammate_id, agent_id)
         params = _build_params(
             teammate_id=teammate_id,
@@ -1046,6 +1055,8 @@ class Runs:
             fields=fields,
             limit=limit,
             starting_after=starting_after,
+            teammate_ids=teammate_ids,
+            exclude_teammate_ids=exclude_teammate_ids,
         )
         resp = self._http.request("GET", "/runs/", params=params)
         body = resp.json()
@@ -1068,6 +1079,8 @@ class Runs:
                 include_end_user_runs=include_end_user_runs,
                 fields=fields,
                 limit=limit,
+                teammate_ids=teammate_ids,
+                exclude_teammate_ids=exclude_teammate_ids,
                 **kw,  # type: ignore[arg-type]
             )
 

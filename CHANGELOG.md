@@ -4,6 +4,11 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `runs.list(teammate_ids=[...], exclude_teammate_ids=[...])`: the runs of several mates, or every
+  mate but some, filtered by the server so pages stay right.
+
 ## [4.50.0] - 2026-11-05
 
 ### Added

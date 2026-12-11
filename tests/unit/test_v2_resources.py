@@ -1452,6 +1452,25 @@ class TestRuns:
         assert responses.calls[1].request.params.get("exclude_platform_runs") == "true"
 
     @responses.activate
+    def test_list_several_mates_repeat_the_param_and_survive_pagination(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/runs/",
+            json={"data": [{"id": 1}], "has_more": True, "next_starting_after": 1},
+        )
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [{"id": 2}], "has_more": False})
+        page = Runs(http).list(teammate_ids=[3, 4], exclude_teammate_ids=[5, 6], limit=1)
+        list(page.auto_paging_iter())
+        assert len(responses.calls) == 2
+        for call in responses.calls:
+            assert "teammate_ids=3&teammate_ids=4" in call.request.url
+            assert "exclude_teammate_ids=5&exclude_teammate_ids=6" in call.request.url
+
+    def test_list_refuses_an_empty_teammate_ids(self, http):
+        with pytest.raises(ValueError, match="teammate_ids is empty"):
+            Runs(http).list(teammate_ids=[])
+
+    @responses.activate
     def test_list_trigger_source_created_after_and_started_by_ride_the_wire(self, http):
         responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
         Runs(http).list(
