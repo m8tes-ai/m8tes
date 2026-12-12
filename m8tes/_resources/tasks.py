@@ -153,6 +153,7 @@ class Tasks:
         enable_task_setup_tools: bool | None = None,
         enable_feedback: bool | None = None,
         enable_lessons: bool | None = None,
+        event_overlap: str | None = None,
         message: str | None = None,
         prompt: str | None = None,
     ) -> Task:
@@ -165,6 +166,9 @@ class Tasks:
         leave None to inherit the agent default (then the platform default).
         enable_lessons toggles whether the agent accumulates self-improvement
         lessons across this task's runs (task-level, default on).
+        event_overlap is what a webhook or app event does while an earlier event's run of
+        this task is still working: "new_run" (default, one run per event) or
+        "join_live_run" (queue it on that run instead, so a burst is handled by one run).
 
         model/effort override the agent's for this task's runs only; leave None to
         inherit the agent's (then the platform default). Use them to put one costly
@@ -205,6 +209,8 @@ class Tasks:
             body["enable_feedback"] = enable_feedback
         if enable_lessons is not None:
             body["enable_lessons"] = enable_lessons
+        if event_overlap is not None:
+            body["event_overlap"] = event_overlap
         if not email_notifications:
             body["email_notifications"] = False
         if webhook:
@@ -284,6 +290,7 @@ class Tasks:
         enable_task_setup_tools: bool | None = _UNSET,
         enable_feedback: bool | None = _UNSET,
         enable_lessons: bool | None = None,
+        event_overlap: str | None = None,
         status: str | None = None,
         workflow_stage: str | None = None,
     ) -> Task:
@@ -328,6 +335,9 @@ class Tasks:
         # enable_lessons is non-null (no reset-to-inherit); send only when set.
         if enable_lessons is not None:
             body["enable_lessons"] = enable_lessons
+        # event_overlap is non-null too: send only when set.
+        if event_overlap is not None:
+            body["event_overlap"] = event_overlap
         # Explicit None -> JSON null -> clears the pin, inheriting the agent's again.
         if model is not _UNSET:
             body["model"] = model

@@ -1,0 +1,1 @@
+`tasks.create(event_overlap=...)`, `tasks.update(event_overlap=...)` and `Task.event_overlap`: `"join_live_run"` queues a webhook or app event on the run an earlier event started instead of starting another run. The default `"new_run"` keeps one run per event.
