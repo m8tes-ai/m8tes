@@ -1096,8 +1096,9 @@ class Task:
     enable_feedback: bool | None = None
     # Self-improvement lessons toggle (task-level, non-null; default on).
     enable_lessons: bool = True
-    # What an event does while an earlier event's run is still working: "new_run" (one run
-    # per event, the default) or "join_live_run" (queued on that run as its next message).
+    # What an event does while an earlier event's run is working or just ended: "join_live_run"
+    # (queued on that run as its next message, the default for a new task) or "new_run" (one
+    # run per event).
     event_overlap: str = "new_run"
     # Per-task overrides. None = inherit the agent's (then the platform default).
     model: str | None = None

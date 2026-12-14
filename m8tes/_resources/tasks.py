@@ -167,8 +167,9 @@ class Tasks:
         enable_lessons toggles whether the agent accumulates self-improvement
         lessons across this task's runs (task-level, default on).
         event_overlap is what a webhook or app event does while an earlier event's run of
-        this task is still working: "new_run" (default, one run per event) or
-        "join_live_run" (queue it on that run instead, so a burst is handled by one run).
+        this task is working or ended in the last few minutes: "join_live_run" (default,
+        queue it on that run, so a burst is handled by one run) or "new_run" (one run per
+        event, for a task where each event is its own job).
 
         model/effort override the agent's for this task's runs only; leave None to
         inherit the agent's (then the platform default). Use them to put one costly
