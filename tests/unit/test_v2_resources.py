@@ -4427,6 +4427,28 @@ class TestMcpServersOAuth:
         assert server.has_secret is True
         assert server.sign_in_host == "mcp.beehiiv.com"
 
+    @responses.activate
+    def test_update_visibility_shares_a_tool_with_the_organization(self, http):
+        from m8tes._resources.mcp_servers import McpServers
+
+        responses.add(
+            responses.PATCH,
+            f"{BASE}/mcp-servers/7",
+            json={**self._SERVER, "visibility": "organization"},
+        )
+        server = McpServers(http).update(7, visibility="organization")
+        assert json.loads(responses.calls[0].request.body) == {"visibility": "organization"}
+        assert server.visibility == "organization"
+
+    @responses.activate
+    def test_a_tool_is_personal_unless_the_api_says_otherwise(self, http):
+        from m8tes._resources.mcp_servers import McpServers
+
+        responses.add(responses.PATCH, f"{BASE}/mcp-servers/7", json=self._SERVER)
+        server = McpServers(http).update(7, name="renamed")
+        assert json.loads(responses.calls[0].request.body) == {"name": "renamed"}
+        assert server.visibility == "personal"
+
 
 class TestCustomAuthorship:
     """Who made a skill or tool rides on the resource, so a client can name the agent."""

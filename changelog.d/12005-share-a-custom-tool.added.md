@@ -1,0 +1,1 @@
+`mcp_servers.update()` takes `visibility` (`personal`, the default, or `organization`) to share a custom tool with your organization, and `McpServer` reports it. Only the person who owns the tool can change it.

@@ -23,7 +23,7 @@ The owner signs in once; tokens are stored and refreshed server-side:
 from __future__ import annotations
 
 import builtins
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from .._http import seg
 from .._types import AppExternalOAuthInitiation, McpServer
@@ -113,13 +113,19 @@ class McpServers:
         description: str | None = None,
         status: str | None = None,
         auto_approve: bool | None = None,
+        visibility: Literal["personal", "organization"] | None = None,
         user_id: str | None = None,
         script_source: str | None = None,
         script_allowlist: builtins.list[str] | None = None,
     ) -> McpServer:
+        """Patch a custom tool. ``visibility="organization"`` lets members of your organization
+        who run a Mate you shared use this tool; ``"personal"`` (the default) takes it back.
+        Only the person who owns the tool can change it."""
         body: dict[str, Any] = {}
         if auto_approve is not None:
             body["auto_approve"] = auto_approve
+        if visibility is not None:
+            body["visibility"] = visibility
         if name is not None:
             body["name"] = name
         if url is not None:

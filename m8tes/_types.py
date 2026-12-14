@@ -3294,6 +3294,9 @@ class McpServer:
     tool_defs: list[dict[str, Any]] = field(default_factory=list)
     has_secret: bool = False
     auto_approve: bool = False
+    # "personal" (default): only you. "organization": members of your organization who run a
+    # Mate you shared can use this tool.
+    visibility: Literal["personal", "organization"] = "personal"
     user_id: str | None = None
     created_at: str = ""
     updated_at: str = ""
@@ -3320,6 +3323,7 @@ class McpServer:
             tool_defs=data.get("tool_defs", []),
             has_secret=data.get("has_secret", False),
             auto_approve=data.get("auto_approve", False),
+            visibility=data.get("visibility", "personal"),
             user_id=data.get("user_id"),
             created_at=data.get("created_at", ""),
             updated_at=data.get("updated_at", ""),
