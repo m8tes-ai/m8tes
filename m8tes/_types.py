@@ -3551,11 +3551,18 @@ class TeamMember:
     email: str
     name: str
     role: str
+    # Only set on the transfer_ownership response: kinds of likely-secret text the team's
+    # runs now read. Empty everywhere else.
+    sensitive_content_warnings: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict) -> TeamMember:
         return cls(
-            user_id=data["user_id"], email=data["email"], name=data["name"], role=data["role"]
+            user_id=data["user_id"],
+            email=data["email"],
+            name=data["name"],
+            role=data["role"],
+            sensitive_content_warnings=list(data.get("sensitive_content_warnings") or []),
         )
 
 

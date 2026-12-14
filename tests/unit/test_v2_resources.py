@@ -4374,6 +4374,23 @@ class TestTeams:
         assert responses.calls[0].request.url == f"{BASE}/teams/7/members/42"
 
     @responses.activate
+    def test_transfer_ownership(self, http):
+        responses.post(
+            f"{BASE}/teams/7/transfer-ownership",
+            json={
+                "user_id": 42,
+                "email": "c@acme.com",
+                "name": "Col",
+                "role": "owner",
+                "sensitive_content_warnings": ["secret_assignment"],
+            },
+        )
+        owner = Teams(http).transfer_ownership(7, member_id=42)
+        assert owner.user_id == 42 and owner.role == "owner"
+        assert owner.sensitive_content_warnings == ["secret_assignment"]
+        assert json.loads(responses.calls[0].request.body) == {"member_id": 42}
+
+    @responses.activate
     def test_not_found_raises(self, http):
         responses.get(
             f"{BASE}/teams/invites/nope",

@@ -1,8 +1,8 @@
 """Teams resource — the organizations an account belongs to, their seats, and invites.
 
 Backs `client.teams`. Invite and accept are gated by the Teams beta flag on the server
-(404 while paused); listing, revoking, and removing a member always work for an
-existing organization.
+(404 while paused); listing, revoking, removing a member, and handing over ownership
+always work for an existing organization.
 """
 
 from __future__ import annotations
@@ -10,7 +10,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 from .._http import seg
-from .._types import SyncPage, TeamInvite, TeamInvitePreview, TeamMembership, TeamOrg
+from .._types import (
+    SyncPage,
+    TeamInvite,
+    TeamInvitePreview,
+    TeamMember,
+    TeamMembership,
+    TeamOrg,
+)
 
 if TYPE_CHECKING:
     from .._http import HTTPClient
@@ -60,3 +67,13 @@ class Teams:
     def remove_member(self, org_id: int, member_id: int) -> None:
         """Remove a seat by the member's `user_id`. The owner seat is never removable."""
         self._http.request("DELETE", f"/teams/{seg(org_id)}/members/{seg(member_id)}")
+
+    def transfer_ownership(self, org_id: int, *, member_id: int) -> TeamMember:
+        """Hand the owner seat to an existing member (owner only). Returns the new owner;
+        the caller becomes an admin. A personal workspace, a non-member and yourself are
+        refused. Needs a signed-in session token: an `m8_` API key gets a 403, because a key
+        pasted into CI must not be able to move the owner seat."""
+        resp = self._http.request(
+            "POST", f"/teams/{seg(org_id)}/transfer-ownership", json={"member_id": member_id}
+        )
+        return TeamMember.from_dict(resp.json())
