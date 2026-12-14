@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import builtins
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from .._http import seg
 from .._types import (
@@ -392,15 +392,21 @@ class AppConnections:
         *,
         label: str | None = None,
         notes: str | None = None,
+        visibility: Literal["personal", "organization"] | None = None,
         user_id: str | None = None,
     ) -> AppConnectionDetails:
-        """Name one connected account, or say what it is for. Agents read both when an app
-        has several accounts and pick one per tool call. An empty string clears a field."""
+        """Name one connected account, say what it is for, or share it. Agents read the name
+        and note when an app has several accounts and pick one per tool call. An empty string
+        clears a name or note. ``visibility="organization"`` lets members of your organization
+        who run a Mate you shared use this account; ``"personal"`` (the default) takes it back.
+        Only the person who connected the account can change it."""
         payload: dict = {}
         if label is not None:
             payload["label"] = label
         if notes is not None:
             payload["notes"] = notes
+        if visibility is not None:
+            payload["visibility"] = visibility
         resp = self._http.request(
             "PATCH",
             f"/apps/connections/{seg(str(connection_id))}",

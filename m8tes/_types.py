@@ -1916,6 +1916,7 @@ class AppConnectionDetails:
     name: str = ""
     label: str | None = None
     notes: str | None = None
+    visibility: Literal["personal", "organization"] = "personal"
 
     @classmethod
     def from_dict(cls, data: dict) -> AppConnectionDetails:
@@ -1934,6 +1935,7 @@ class AppConnectionDetails:
             name=data.get("name", ""),
             label=data.get("label"),
             notes=data.get("notes"),
+            visibility=data.get("visibility", "personal"),
         )
 
 
