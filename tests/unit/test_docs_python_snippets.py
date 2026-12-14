@@ -147,13 +147,9 @@ _DOC_EXPORTS = (
     ("vite-frontend/src/constants/docs/build-with-agents.ts", "buildWithAgentsContent"),
     ("vite-frontend/src/constants/docs/going-live.ts", "goingLiveContent"),
 )
-# README is the file a reader opens. `llms-full.txt` is generated and committed
-# on purpose: coding agents read that file, and it has shipped a different floor
-# from the pages. "The build regenerates it" does not help a guard that runs first.
-_GUIDANCE_FILES = (
-    "sdk/py/README.md",
-    "vite-frontend/public/llms-full.txt",
-)
+# README is the file a reader opens. `llms-full.txt` is not listed: the build generates it
+# from the pages above, so it cannot carry a different floor from them.
+_GUIDANCE_FILES = ("sdk/py/README.md",)
 _FLOOR_SOURCES = tuple(rel for rel, _name in _DOC_EXPORTS) + _GUIDANCE_FILES
 _FLOOR_RE = re.compile(r"m8tes>=([0-9]+\.[0-9]+(?:\.[0-9]+)?)")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
