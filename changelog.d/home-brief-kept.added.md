@@ -1,0 +1,1 @@
+- `home_brief.set_prefs(kept=[...])` marks draft Home Brief tiles as accepted. Leave `kept` out and what is already kept stays kept.
