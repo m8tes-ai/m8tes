@@ -23,6 +23,7 @@ from ._resources import (
     FeedbackResource,
     GitHubApp,
     Groups,
+    HomeBrief,
     Judgments,
     Keys,
     McpServers,
@@ -105,6 +106,7 @@ class M8tes:
         self.skills = Skills(self._http)
         self.users = Users(self._http)
         self.value = Value(self._http)
+        self.home_brief = HomeBrief(self._http)
         self.settings = Settings(self._http)
         self.judgments = Judgments(self._http)
         self.keys = Keys(self._http)

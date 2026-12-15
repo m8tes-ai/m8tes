@@ -14,6 +14,7 @@ from .documents import Documents
 from .feedback import FeedbackResource
 from .github_app import GitHubApp
 from .groups import Groups
+from .home_brief import HomeBrief
 from .judgments import Judgments
 from .keys import Keys
 from .mcp_servers import McpServers
@@ -51,6 +52,7 @@ __all__ = [
     "FeedbackResource",
     "GitHubApp",
     "Groups",
+    "HomeBrief",
     "Judgments",
     "Keys",
     "McpServers",

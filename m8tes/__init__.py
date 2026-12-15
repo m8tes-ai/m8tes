@@ -31,6 +31,7 @@ from ._resources.auth import Auth
 from ._resources.billing import Billing
 from ._resources.channels import Channels
 from ._resources.github_app import GitHubApp
+from ._resources.home_brief import HomeBrief
 from ._resources.value import Value
 from ._resources.webhooks import Webhooks
 from ._streaming import RunStream
@@ -90,6 +91,8 @@ from ._types import (
     GroupShareResult,
     GroupShareSkipped,
     HandleLink,
+    HomeBriefState,
+    HomeBriefVersion,
     Invoice,
     InvokableSkill,
     Judgment,
@@ -272,6 +275,9 @@ __all__ = [
     "GroupShareResult",
     "GroupShareSkipped",
     "HandleLink",
+    "HomeBrief",
+    "HomeBriefState",
+    "HomeBriefVersion",
     "IntegrationError",
     "Invoice",
     "InvokableSkill",

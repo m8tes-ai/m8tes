@@ -3828,3 +3828,52 @@ class Judgment:
             coverage=data.get("coverage"),
             funding_source=data.get("funding_source", "platform"),
         )
+
+
+@dataclass
+class HomeBriefState:
+    """The Home Brief on screen (GET /home-brief): the newest version plus the live platform
+    numbers its tiles bind to. ``brief`` is a plain dict
+    (``{headline, scopes, tiles, sections, prefs}``) and ``None`` before the first write;
+    ``version`` 0 means the account has no Brief yet."""
+
+    version: int
+    can_undo: bool
+    bindings: dict
+    brief: dict | None = None
+    updated_at: str | None = None
+    author_kind: str | None = None
+    author_name: str | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> HomeBriefState:
+        return cls(
+            version=data["version"],
+            can_undo=data["can_undo"],
+            bindings=data["bindings"],
+            brief=data.get("brief"),
+            updated_at=data.get("updated_at"),
+            author_kind=data.get("author_kind"),
+            author_name=data.get("author_name"),
+        )
+
+
+@dataclass
+class HomeBriefVersion:
+    """One saved version of the Home Brief (GET /home-brief/versions)."""
+
+    version: int
+    author_kind: str
+    created_at: str
+    author_name: str | None = None
+    note: str | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> HomeBriefVersion:
+        return cls(
+            version=data["version"],
+            author_kind=data["author_kind"],
+            created_at=data["created_at"],
+            author_name=data.get("author_name"),
+            note=data.get("note"),
+        )

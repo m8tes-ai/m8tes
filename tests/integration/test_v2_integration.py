@@ -1602,6 +1602,48 @@ class TestArtifacts:
             v2_client.artifacts.create(run_id=missing_id, filename="latest-report.md")
 
 
+@pytest.mark.integration
+class TestHomeBrief:
+    def test_write_read_prefs_rollback_and_isolation(self, v2_client):
+        """Every home_brief method against the real router, each end-user partition on its own."""
+        mine, theirs = _uid(), _uid()
+        first = v2_client.home_brief.get(user_id=mine)
+        assert first.version == 0 and first.brief is None and first.can_undo is False
+        assert "runs.needs_you" in first.bindings
+
+        note = {
+            "id": "note",
+            "type": "list",
+            "title": "Heads up",
+            "data": {"items": [{"label": "Go or no-go is Friday."}]},
+            "source": "Lead",
+            "as_of": datetime.now(UTC).isoformat(),
+        }
+        saved = v2_client.home_brief.put({"headline": "On track", "tiles": [note]}, user_id=mine)
+        assert saved.version == 1 and saved.brief["headline"] == "On track"
+
+        hidden = v2_client.home_brief.set_prefs(hidden=["note"], user_id=mine)
+        assert hidden.version == 2 and hidden.brief["prefs"]["hidden"] == ["note"]
+        assert hidden.can_undo is True
+
+        back = v2_client.home_brief.rollback(user_id=mine)
+        assert back.version == 3 and back.author_kind == "rollback"
+        assert back.brief["prefs"]["hidden"] == []
+        assert [v.version for v in v2_client.home_brief.versions(user_id=mine).data] == [3, 2, 1]
+
+        # An invalid write is refused with the reasons and the Brief is unchanged.
+        with pytest.raises(ValidationError):
+            v2_client.home_brief.put(
+                {"tiles": [{"id": "x", "type": "chart", "title": "x"}]}, user_id=mine
+            )
+        assert v2_client.home_brief.get(user_id=mine).version == 3
+
+        # Another end-user sees none of it.
+        other = v2_client.home_brief.get(user_id=theirs)
+        assert other.version == 0 and other.brief is None
+        assert v2_client.home_brief.versions(user_id=theirs).data == []
+
+
 # ── Value intelligence ───────────────────────────────────────────────
 
 
