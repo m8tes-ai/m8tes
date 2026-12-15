@@ -44,9 +44,9 @@ for text in client.runs.stream_text(
     print(text, end="", flush=True)
 ```
 
-The first reply can take up to a minute while the agent's sandbox starts. The example uses `deepseek-v4-1-flash`, a low-cost model. Keep strict mode on and pass a distinct `user_id` for each customer. These runs bill your [prepaid balance](https://m8tes.ai/docs/billing-usage#prepaid-balance).
+The first reply can take up to a minute while the agent's sandbox starts. The example uses `deepseek-v4-1-flash`, a low-cost model. Pass a distinct `user_id` for each customer: the first call that carries one switches strict mode on, so a forgotten `user_id` fails loudly later. These runs bill your [prepaid balance](https://m8tes.ai/docs/billing-usage#prepaid-balance).
 
-For personal development on your own model subscription, follow the optional [provider setup guide](https://m8tes.ai/docs/quickstart#develop-on-your-model-subscription). That flow connects a provider and explicitly disables strict scope checks account-wide; customer-facing apps should keep strict mode enabled.
+For personal development on your own model subscription, follow the optional [provider setup guide](https://m8tes.ai/docs/quickstart#develop-on-your-model-subscription). A new account is open, so connect a provider and run with no `user_id` and no setting. Customer-facing apps should keep strict mode on.
 
 | Next step | Guide |
 |---|---|

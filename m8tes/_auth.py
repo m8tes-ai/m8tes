@@ -45,10 +45,12 @@ def signup(
     once you can run, you can complete up to 3 runs before verifying; after that, runs fail with
     EMAIL_VERIFICATION_REQUIRED until the owner verifies/activates the account.
 
-    ``require_end_user_id`` (strict multi-tenant mode): omit for the product default —
-    ON for "api" signups (a forgotten ``user_id`` fails loudly instead of writing to the
-    account scope), OFF for "platform". Pass ``False`` if you're building for yourself
-    (single-tenant); changeable any time via ``client.settings.update()``.
+    ``require_end_user_id`` (strict multi-tenant mode): omit it and the account starts
+    open, so a developer building for themselves runs with no ``user_id``. An "api" account
+    then switches strict mode on at the first call that carries a ``user_id`` (a forgotten
+    ``user_id`` fails loudly instead of writing to the account scope); a "platform" account
+    stays off. Pass ``True`` or ``False`` to choose: your choice is never changed for you,
+    and ``client.settings.update()`` changes it any time.
     """
     if not first_name:
         raise ValueError("first_name is required")
