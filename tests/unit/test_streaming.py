@@ -55,6 +55,15 @@ class TestStreamEventParsing:
         assert event.delta == "Hello "
         assert event.id == "text_123"
 
+    def test_an_id_line_before_the_data_line_is_ignored(self):
+        """The run stamps each frame with `id: <token>-<n>`; it must not change the event."""
+        line = 'id: 1a2b3c4d-7\ndata: {"type":"text-delta","id":"text_123","delta":"Hello "}'
+        events = AISDKStreamParser.parse_sse_line(line)
+        assert len(events) == 1
+        assert isinstance(events[0], TextDeltaEvent)
+        assert events[0].delta == "Hello "
+        assert events[0].id == "text_123"
+
     def test_parse_text_start(self):
         """Test parsing text-start event."""
         line = 'data: {"type":"text-start","id":"text_456"}'

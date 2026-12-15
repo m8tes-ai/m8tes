@@ -1,0 +1,1 @@
+`runs.stream(run_id, after_id=...)` rejoins a run's live stream after the last event you applied. Every event now carries an `id:` line; when the server still has the frames after it, only those arrive (the response has `X-Stream-Resumed`), so a dropped connection no longer replays the whole run.

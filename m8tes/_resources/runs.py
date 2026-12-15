@@ -432,7 +432,13 @@ class Runs:
             joined.await_queued_message_id = run.queued_message_id
         return joined
 
-    def stream(self, run_id: int, *, raise_on_error: bool = False) -> RunStream:
+    def stream(
+        self,
+        run_id: int,
+        *,
+        raise_on_error: bool = False,
+        after_id: str | None = None,
+    ) -> RunStream:
         """Join an in-progress run's live SSE stream (reconnect / resume).
 
         Use this to re-attach after a dropped connection: a stream that stops before
@@ -440,11 +446,17 @@ class Runs:
         rejoin. It replays the run's full history (metadata, prior text/tool events) and
         then streams live deltas, so reset any local accumulation when you reconnect.
 
+        Every event the server relays carries an SSE ``id:`` line. Pass the last one you
+        applied as ``after_id`` and, when the server still has the frames after it, the
+        response carries ``X-Stream-Resumed`` and sends only those frames: keep what you
+        have and do not reset. When it cannot, you get the full replay as before.
+
         Raises NotFoundError (404) if the run isn't yours, or a 409 if it is no longer
         executing — fetch the final result with ``get(run_id)`` instead. GET is safe to
         retry, so transient network errors are retried automatically.
         """
-        resp = self._http.stream("GET", f"/runs/{seg(run_id)}/stream")
+        params = {"after_id": after_id} if after_id else None
+        resp = self._http.stream("GET", f"/runs/{seg(run_id)}/stream", params=params)
         return RunStream(resp, raise_on_error=raise_on_error, run_id=run_id)
 
     def poll(

@@ -1275,6 +1275,20 @@ class TestRuns:
         result._response.close()
 
     @responses.activate
+    def test_stream_join_sends_the_last_frame_id_it_applied(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/runs/42/stream",
+            body="data: {}\n\n",
+            status=200,
+            content_type="text/event-stream",
+        )
+        Runs(http).stream(42, after_id="1a2b3c4d-7")._response.close()
+        Runs(http).stream(42)._response.close()
+        assert responses.calls[0].request.url == f"{BASE}/runs/42/stream?after_id=1a2b3c4d-7"
+        assert "after_id" not in responses.calls[1].request.url
+
+    @responses.activate
     def test_create_non_streaming(self, http):
         responses.add(
             responses.POST,
