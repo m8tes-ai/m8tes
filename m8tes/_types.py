@@ -2378,6 +2378,11 @@ class PermissionRequest:
     # nothing. `status == "allowed"` alone never means the mate picked the work
     # back up — check this before telling a human it did.
     resumed: bool | None = None
+    # Only on that same approve response, and only when `resumed` is False because
+    # the account is at its run limit. The decision is saved. The mate continues
+    # once a run finishes. None on every other response, including a resume that
+    # failed for a reason nothing will retry. `"capacity"` is the only value.
+    resume_deferred: Literal["capacity"] | None = None
     # Actual saved cross-run Always allow outcome, on approve responses AND listings.
     # True only after the policy was persisted; False when it was not saved.
     # None for unresolved/legacy records or older servers. Combine with status=allowed.
@@ -2459,6 +2464,7 @@ class PermissionRequest:
             tool_use_id=data.get("tool_use_id"),
             auto_resolved=data.get("auto_resolved", False),
             resumed=data.get("resumed"),
+            resume_deferred=data.get("resume_deferred"),
             remembered=data.get("remembered"),
             script=data.get("script"),
             outbound=data.get("outbound"),

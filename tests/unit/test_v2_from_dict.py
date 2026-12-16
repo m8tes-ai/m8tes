@@ -242,6 +242,23 @@ class TestPermissionRequestFromDict:
             "preview": "def f():\n  pass",
         }
 
+    def test_approve_says_when_the_mate_waits_on_the_run_limit(self):
+        waiting = PermissionRequest.from_dict(
+            {
+                "request_id": "r1",
+                "tool_name": "gmail",
+                "status": "allowed",
+                "resumed": False,
+                "resume_deferred": "capacity",
+            }
+        )
+        assert waiting.resumed is False
+        assert waiting.resume_deferred == "capacity"
+        listing = PermissionRequest.from_dict(
+            {"request_id": "r1", "tool_name": "gmail", "status": "pending"}
+        )
+        assert listing.resume_deferred is None
+
 
 class TestPermissionPolicyFromDict:
     def test_full(self):

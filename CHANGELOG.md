@@ -4,6 +4,11 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `PermissionRequest.resume_deferred`: `"capacity"` when `runs.approve()` saved the decision but
+  the mate waits because the account is already at its run limit. `None` on every other response.
+
 ### Added
 
 - `runs.list(teammate_ids=[...], exclude_teammate_ids=[...])`: the runs of several mates, or every
