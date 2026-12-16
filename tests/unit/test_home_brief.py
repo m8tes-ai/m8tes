@@ -64,19 +64,6 @@ def test_set_prefs_sends_both_lists(http):
 
 
 @responses.activate
-def test_set_prefs_sends_kept_only_when_given(http):
-    responses.add(responses.PUT, f"{BASE}/home-brief/prefs", json=STATE)
-    HomeBrief(http).set_prefs(hidden=["a"])
-    HomeBrief(http).set_prefs(kept=["a"])
-    assert "kept" not in json.loads(responses.calls[0].request.body)
-    assert json.loads(responses.calls[1].request.body) == {
-        "hidden": [],
-        "pinned": [],
-        "kept": ["a"],
-    }
-
-
-@responses.activate
 def test_rollback_sends_the_version_only_when_given(http):
     responses.add(responses.POST, f"{BASE}/home-brief/rollback", json=STATE)
     HomeBrief(http).rollback()

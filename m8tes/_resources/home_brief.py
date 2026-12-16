@@ -42,20 +42,13 @@ class HomeBrief:
         *,
         hidden: list[str] | None = None,
         pinned: list[str] | None = None,
-        kept: list[str] | None = None,
         user_id: str | None = None,
     ) -> HomeBriefState:
-        """Hide, pin or keep tiles. This is the owner's own view; mates cannot change it.
-
-        ``kept`` names draft tiles you accepted. Leave it out to keep what is already kept.
-        """
-        body: dict[str, list[str]] = {"hidden": hidden or [], "pinned": pinned or []}
-        if kept is not None:
-            body["kept"] = kept
+        """Hide or pin tiles. This is the owner's own view; mates cannot change it."""
         response = self._http.request(
             "PUT",
             "/home-brief/prefs",
-            json=body,
+            json={"hidden": hidden or [], "pinned": pinned or []},
             params=_build_params(user_id=user_id),
         )
         return HomeBriefState.from_dict(response.json())
