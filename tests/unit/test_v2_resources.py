@@ -1527,6 +1527,33 @@ class TestRuns:
         assert "created_before" not in responses.calls[1].request.params
 
     @responses.activate
+    def test_list_active_window_rides_the_wire_and_survives_pagination(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/runs/",
+            json={"data": [{"id": 1}], "has_more": True, "next_starting_after": 1},
+        )
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [{"id": 2}], "has_more": False})
+        page = Runs(http).list(
+            active_after=datetime(2026, 11, 12, 0, 0, tzinfo=UTC),
+            active_before="2026-11-13T00:00:00Z",
+            limit=1,
+        )
+        list(page.auto_paging_iter())
+        assert len(responses.calls) == 2
+        for call in responses.calls:
+            assert call.request.params["active_after"] == "2026-11-12T00:00:00+00:00"
+            assert call.request.params["active_before"] == "2026-11-13T00:00:00Z"
+
+    @responses.activate
+    def test_list_default_omits_the_active_window(self, http):
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
+        Runs(http).list()
+        params = responses.calls[0].request.params
+        assert "active_after" not in params
+        assert "active_before" not in params
+
+    @responses.activate
     def test_list_q_and_team_id_ride_the_wire_and_survive_pagination(self, http):
         responses.add(
             responses.GET,

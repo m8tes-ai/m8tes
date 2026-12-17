@@ -974,6 +974,8 @@ class Runs:
         trigger_source: Literal["manual", "trigger", "schedule"] | None = None,
         created_after: str | datetime | None = None,
         created_before: str | datetime | None = None,
+        active_after: str | datetime | None = None,
+        active_before: str | datetime | None = None,
         started_by_teammate_id: int | None = None,
         q: str | None = None,
         team_id: int | None = None,
@@ -990,7 +992,7 @@ class Runs:
         """List runs. task_id pulls one task's run history (e.g. a scheduled or
         webhook-triggered task's results); user_id scopes to one end-user.
         sort: ``created`` (newest created first, the default), ``recent`` (newest
-        first by last activity for a finished run, creation otherwise) or ``priority``
+        first by when the run last did something) or ``priority``
         (runs waiting on a human first).
 
         ``trigger_source`` keeps the runs one kind of start made: ``schedule`` (a schedule
@@ -1001,6 +1003,9 @@ class Runs:
         ``trigger_source="schedule"`` it answers "what ran today" without paging the whole
         history. ``created_before`` is the other end, strictly before the instant; with
         ``created_after`` it names a window, one day without paging past every newer run.
+        ``active_after`` and ``active_before`` are that same window on when the run last
+        did something (the latest message, or a follow-up), not when it was created, so a
+        follow-up on an older run stays inside today. ``created_after`` still means creation.
         ``started_by_teammate_id`` keeps the runs that agent started from inside
         one of its own runs (``run.started_by.teammate_id``).
 
@@ -1053,6 +1058,12 @@ class Runs:
                 if isinstance(created_before, datetime)
                 else created_before
             ),
+            active_after=(
+                active_after.isoformat() if isinstance(active_after, datetime) else active_after
+            ),
+            active_before=(
+                active_before.isoformat() if isinstance(active_before, datetime) else active_before
+            ),
             started_by_teammate_id=started_by_teammate_id,
             q=q,
             team_id=team_id,
@@ -1082,6 +1093,8 @@ class Runs:
                 trigger_source=trigger_source,
                 created_after=created_after,
                 created_before=created_before,
+                active_after=active_after,
+                active_before=active_before,
                 started_by_teammate_id=started_by_teammate_id,
                 q=q,
                 team_id=team_id,

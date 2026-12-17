@@ -1,0 +1,1 @@
+- `client.runs.list(active_after=..., active_before=...)` keeps runs whose latest message or follow-up is inside a window (an ISO 8601 string or a `datetime`). A follow-up on an older run stays in today. `created_after` still means when the run was created.
