@@ -23,9 +23,10 @@ class Documents:
         *,
         scope: Literal["company", "teammate"],
         agent_id: int | None = None,
+        include_archived: bool = False,
         user_id: str | None = None,
     ) -> SyncPage[Document]:
-        """List company documents or one agent's documents."""
+        """List company documents or one agent's documents. Archived ones only on request."""
         if scope == "teammate" and agent_id is None:
             raise ValueError("agent_id is required when scope='teammate'.")
         if scope == "company" and agent_id is not None:
@@ -33,7 +34,12 @@ class Documents:
         response = self._http.request(
             "GET",
             "/documents",
-            params=_build_params(scope=scope, agent_id=agent_id, user_id=user_id),
+            params=_build_params(
+                scope=scope,
+                agent_id=agent_id,
+                include_archived=True if include_archived else None,
+                user_id=user_id,
+            ),
         )
         body = response.json()
         return SyncPage(
@@ -76,12 +82,13 @@ class Documents:
         *,
         name: str | None = None,
         summary: str | None = None,
+        archived: bool | None = None,
         user_id: str | None = None,
     ) -> Document:
-        """Rename a document, update its summary, or both."""
-        if name is None and summary is None:
-            raise ValueError("Pass name, summary, or both.")
-        body = _build_params(name=name, summary=summary)
+        """Rename a document, update its summary, archive (True) or restore (False) it."""
+        if name is None and summary is None and archived is None:
+            raise ValueError("Pass name, summary, archived, or a combination.")
+        body = _build_params(name=name, summary=summary, archived=archived)
         response = self._http.request(
             "PATCH",
             f"/documents/{seg(document_id)}",

@@ -2321,6 +2321,7 @@ class Document:
     created_at: str | None = None
     updated_at: str | None = None
     preview: str = ""
+    archived_at: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> Document:
@@ -2338,6 +2339,7 @@ class Document:
             created_at=data.get("created_at"),
             updated_at=data.get("updated_at"),
             preview=data.get("preview", ""),
+            archived_at=data.get("archived_at"),
         )
 
 

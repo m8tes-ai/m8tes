@@ -3303,6 +3303,41 @@ class TestDocuments:
         assert "user_id=cust_1" in responses.calls[0].request.url
 
     @responses.activate
+    def test_update_archives_and_restores(self, http):
+        responses.add(
+            responses.PATCH,
+            f"{BASE}/documents/7",
+            json={**self.document, "archived_at": "2026-12-19T09:00:00Z"},
+            status=200,
+        )
+
+        archived = Documents(http).update(7, archived=True)
+        Documents(http).update(7, archived=False)
+
+        assert archived.archived_at == "2026-12-19T09:00:00Z"
+        assert json.loads(responses.calls[0].request.body) == {"archived": True}
+        assert json.loads(responses.calls[1].request.body) == {"archived": False}
+
+    @responses.activate
+    def test_list_asks_for_archived_only_when_told(self, http):
+        responses.add(
+            responses.GET,
+            f"{BASE}/documents",
+            json={"data": [self.document], "has_more": False},
+            status=200,
+        )
+
+        Documents(http).list(scope="company")
+        Documents(http).list(scope="company", include_archived=True)
+
+        assert "include_archived" not in responses.calls[0].request.url
+        assert "include_archived=true" in responses.calls[1].request.url.lower()
+
+    def test_update_needs_something_to_change(self, http):
+        with pytest.raises(ValueError, match="archived"):
+            Documents(http).update(7)
+
+    @responses.activate
     def test_delete_sends_user_id(self, http):
         responses.add(responses.DELETE, f"{BASE}/documents/7", status=204)
 
