@@ -154,6 +154,8 @@ class Model:
     zdr: bool | None = None  # deprecated alias of zdr_supported
     zdr_providers: list[str] | None = None
     retention_note: str | None = None
+    # A connected plan offering this model, rechecked at dispatch.
+    subscription_provider: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> Model:
@@ -172,6 +174,7 @@ class Model:
             zdr=data.get("zdr"),
             zdr_providers=data.get("zdr_providers"),
             retention_note=data.get("retention_note"),
+            subscription_provider=data.get("subscription_provider"),
         )
 
 

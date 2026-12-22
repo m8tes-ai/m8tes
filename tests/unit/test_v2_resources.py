@@ -66,6 +66,7 @@ def test_model_preserves_authoritative_alias_resolution():
             "name": "Claude Sonnet 5",
             "description": "",
             "provider": "anthropic",
+            "subscription_provider": "claude",
             "default": False,
             "runnable": False,
             "zdr_supported": True,
@@ -75,6 +76,7 @@ def test_model_preserves_authoritative_alias_resolution():
         }
     )
     assert model.id == "sonnet"
+    assert model.subscription_provider == "claude"
     assert model.concrete_id == "claude-sonnet-5"
     assert model.runnable is False
     assert model.zdr_supported is True
