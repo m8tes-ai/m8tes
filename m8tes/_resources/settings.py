@@ -51,8 +51,11 @@ class Settings:
         runs / metered cost / run-starts-per-minute so one end-user can't drain the
         account budget or burst it — pass
         an int to set, ``None`` to clear, or omit to leave unchanged.
-        ``retention_mode`` is ``"standard"`` or ``"metadata_only"`` (zero data
-        retention — we never persist message content, tool I/O, or generated reports).
+        ``retention_mode`` is ``"standard"`` or ``"metadata_only"``. With
+        ``"metadata_only"`` (zero data retention), our database keeps run metadata,
+        starting instructions and configuration for new runs, not transcripts,
+        outputs or generated reports. We keep tool arguments for paused approvals
+        until the run ends, then clear them.
         ``require_end_user_id=True`` turns on strict multi-tenant mode: any request
         that would land in the account-level scope because ``user_id`` was omitted
         is rejected (422) instead of silently assuming the global account scope.
