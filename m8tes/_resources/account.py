@@ -16,6 +16,14 @@ class Account:
     def __init__(self, http: HTTPClient):
         self._http = http
 
+    def dictation_status(self) -> dict[str, bool]:
+        """Check if the signed-in account can use the speech pilot."""
+        return dict(self._http.request("GET", "/account/dictation").json())
+
+    def dictation_grant(self) -> dict[str, str | int]:
+        """After consent, obtain a short-lived Deepgram token. Do not log or store it."""
+        return dict(self._http.request("POST", "/account/dictation").json())
+
     def export(self) -> dict[str, Any]:
         """Export all of the current account's data (GDPR/CCPA right to access).
 
