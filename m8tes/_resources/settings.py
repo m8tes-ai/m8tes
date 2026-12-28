@@ -65,7 +65,7 @@ class Settings:
         ``result_email_enabled=False`` / ``result_slack_enabled=False`` stop the email /
         Slack DM that brings you the result of a run you started and have not viewed
         5 minutes after it finished; the result waits in the dashboard instead.
-        ``preferred_approval_channel`` (``email``, ``slack``, or ``imessage``) is tried
+        ``preferred_approval_channel`` (``email`` or ``slack``) is tried
         first when a run waits on you. The other places still follow unless their
         switch is off. ``result_notify_channel`` (``email`` or ``slack``) is the
         finished-run place the preferences page shows. Omit either to leave it.

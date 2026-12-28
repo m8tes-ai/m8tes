@@ -379,8 +379,8 @@ class Tasks:
         With stream=False: returns Run immediately (status="running").
             Poll runs.poll(run.id) until status is terminal to get output.
 
-        Set human_in_the_loop=True to enable interactive features
-        (clarifying questions, tool approval, plan mode).
+        The agent may ask questions in every mode. Pass human_in_the_loop=False with
+        permission_mode="autonomous" to stop it asking.
 
         The four built-in tool toggles (memory, history, task_setup_tools,
         feedback) are run-level overrides; leave them None to inherit the task

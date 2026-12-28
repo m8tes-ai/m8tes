@@ -24,7 +24,6 @@ from m8tes._resources.tasks import Tasks, TaskTriggers
 from m8tes._resources.teammates import Teammates
 from m8tes._resources.teams import Teams
 from m8tes._resources.triggers import Triggers
-from m8tes._resources.value import Value
 from m8tes._resources.webhooks import Webhooks
 from m8tes._streaming import RunStream
 from m8tes._types import (
@@ -86,173 +85,6 @@ def test_model_preserves_authoritative_alias_resolution():
 @pytest.fixture
 def http():
     return HTTPClient(api_key="m8_test", base_url=BASE, timeout=5)
-
-
-class TestValue:
-    @responses.activate
-    def test_value_lists_auto_paginate_with_limit_and_cursor(self, http):
-        base_case = {
-            "name": "protect expansion revenue",
-            "goal": "Keep strong accounts renewing.",
-            "status": "active",
-            "measurement_model": {"source": "HubSpot"},
-            "responsible_user_id": 1,
-            "source_run_id": None,
-            "user_id": None,
-            "created_at": "2026-08-20T12:00:00Z",
-            "updated_at": "2026-08-20T12:00:00Z",
-        }
-        responses.add(
-            responses.GET,
-            f"{BASE}/value/use-cases",
-            json={"data": [{**base_case, "id": 12}], "has_more": True},
-        )
-        responses.add(
-            responses.GET,
-            f"{BASE}/value/use-cases",
-            json={"data": [{**base_case, "id": 11}], "has_more": False},
-        )
-        rows = list(Value(http).list_use_cases(limit=1).auto_paging_iter())
-        assert [row.id for row in rows] == [12, 11]
-        assert responses.calls[0].request.params["limit"] == "1"
-        assert responses.calls[1].request.params["starting_after"] == "12"
-
-    @responses.activate
-    def test_dynamic_use_case_and_observation_flow(self, http):
-        use_case = {
-            "id": 12,
-            "name": "protect expansion revenue",
-            "goal": "Keep strong accounts renewing.",
-            "status": "active",
-            "measurement_model": {"source": "HubSpot"},
-            "responsible_user_id": 1,
-            "source_run_id": 42,
-            "user_id": "customer_123",
-            "created_at": "2026-08-20T12:00:00Z",
-            "updated_at": "2026-08-20T12:00:00Z",
-        }
-        observation = {
-            "id": 9,
-            "use_case_id": 12,
-            "kind": "revenue_generated",
-            "evidence_level": "attributed",
-            "title": "Renewal closed",
-            "amount_usd": "4200.00",
-            "metric_name": "closed-won revenue",
-            "metric_value": "4200",
-            "metric_unit": "USD",
-            "evidence": [{"source": "HubSpot", "record_id": "deal_42"}],
-            "source_run_id": 42,
-            "observed_at": "2026-08-20T12:00:00Z",
-            "confirmation_status": "pending",
-            "confirmed_by_user_id": None,
-            "confirmed_at": None,
-            "created_at": "2026-08-20T12:00:00Z",
-            "updated_at": "2026-08-20T12:00:00Z",
-        }
-        responses.add(responses.POST, f"{BASE}/value/use-cases", json=use_case, status=201)
-        responses.add(
-            responses.POST,
-            f"{BASE}/value/use-cases/12/runs",
-            json={"linked_run_ids": [42]},
-        )
-        responses.add(
-            responses.POST,
-            f"{BASE}/value/use-cases/12/observations",
-            json=observation,
-            status=201,
-        )
-        responses.add(
-            responses.POST,
-            f"{BASE}/value/observations/9/confirm",
-            json={**observation, "confirmation_status": "confirmed"},
-        )
-
-        value = Value(http)
-        created = value.create_use_case(
-            name=use_case["name"],
-            goal=use_case["goal"],
-            measurement_model=use_case["measurement_model"],
-            source_run_id=42,
-            user_id="customer_123",
-        )
-        assert created.measurement_model == {"source": "HubSpot"}
-        assert value.link_runs(12, [42], user_id="customer_123") == [42]
-        recorded = value.create_observation(
-            12,
-            kind="revenue_generated",
-            evidence_level="attributed",
-            title="Renewal closed",
-            amount_usd="4200.00",
-            observed_at="2026-08-20T12:00:00Z",
-            evidence=[{"source": "HubSpot", "record_id": "deal_42"}],
-            user_id="customer_123",
-        )
-        assert recorded.confirmation_status == "pending"
-        assert (
-            value.confirm_observation(9, "confirmed", user_id="customer_123").confirmation_status
-            == "confirmed"
-        )
-        assert responses.calls[0].request.body is not None
-        assert responses.calls[1].request.params.get("user_id") == "customer_123"
-
-    @responses.activate
-    def test_report_parsing(self, http):
-        responses.add(
-            responses.GET,
-            f"{BASE}/value/report",
-            json={
-                "start_date": "2026-08-01",
-                "end_date": "2026-08-31",
-                "metered_cost_usd": "100.00",
-                "attributed_cost_usd": "80.00",
-                "shared_cost_usd": "10.00",
-                "unattributed_cost_usd": "10.00",
-                "verified_value_usd": "4200.00",
-                "pending_value_usd": "0",
-                "verified_value_by_kind": {"revenue_generated": "4200.00"},
-                "pending_value_by_kind": {"revenue_generated": "0"},
-                "benefit_cost_multiple": "42",
-                "roi": "41",
-                "use_cases": [],
-            },
-        )
-        report = Value(http).report(start_date="2026-08-01", end_date="2026-08-31")
-        assert report.verified_value_usd == "4200.00"
-        assert report.verified_value_by_kind["revenue_generated"] == "4200.00"
-        assert report.roi == "41"
-
-    def test_rejects_money_on_unquantified_observation(self, http):
-        with pytest.raises(ValueError, match="amount_usd"):
-            Value(http).create_observation(
-                12,
-                kind="operational",
-                evidence_level="unquantified",
-                title="Every urgent ticket reviewed",
-                amount_usd="50",
-                observed_at="2026-08-20T12:00:00Z",
-            )
-
-    def test_rejects_money_without_source_evidence(self, http):
-        with pytest.raises(ValueError, match="evidence"):
-            Value(http).create_observation(
-                12,
-                kind="cash_saved",
-                evidence_level="measured",
-                title="Cash saved with no source",
-                amount_usd="50",
-                observed_at="2026-08-20T12:00:00Z",
-            )
-
-    def test_rejects_unquantified_outcome_without_source_evidence(self, http):
-        with pytest.raises(ValueError, match="evidence"):
-            Value(http).create_observation(
-                12,
-                kind="operational",
-                evidence_level="unquantified",
-                title="Every urgent ticket reviewed",
-                observed_at="2026-08-20T12:00:00Z",
-            )
 
 
 class TestModelConnections:
@@ -696,6 +528,13 @@ class TestTeammates:
         Teammates(http).update(1, display_order=3)
         body = json.loads(responses.calls[0].request.body)
         assert body == {"display_order": 3}
+
+    @responses.activate
+    def test_update_look_and_none_goes_back_to_the_dealt_one(self, http):
+        responses.add(responses.PATCH, f"{BASE}/agents/1", json={"id": 1, "name": "Bot"})
+        for look in ("rose-tall", None):
+            Teammates(http).update(1, look=look)
+            assert json.loads(responses.calls[-1].request.body) == {"look": look}
 
     @responses.activate
     def test_update_display_order_zero_is_sent(self, http):
@@ -1406,7 +1245,7 @@ class TestRuns:
 
     @responses.activate
     def test_list_hide_seen_rides_the_wire(self, http):
-        """Hide seen is sent as a lowercase boolean, so the server leaves seen runs out of the page."""
+        """Hide seen is sent as a lowercase boolean, so the server leaves out seen runs."""
         responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
         Runs(http).list(hide_seen=True)
         assert responses.calls[0].request.params.get("hide_seen") == "true"
@@ -3661,62 +3500,11 @@ class TestPermissions:
 
 class TestBridges:
     @responses.activate
-    def test_create_returns_secret_once_never_password(self, http):
-        responses.add(
-            responses.POST,
-            f"{BASE}/bridges",
-            json={
-                "id": 5,
-                "name": "my mac",
-                "server_url": "https://bb.example.com",
-                "status": "active",
-                "created_at": "2026-05-29T00:00:00Z",
-                "webhook_secret": "whsec_once",
-            },
-            status=201,
-        )
-        bridge = Bridges(http).create(
-            server_url="https://bb.example.com", password="pw", name="my mac"
-        )
-        body = json.loads(responses.calls[0].request.body)
-        assert body == {"name": "my mac", "server_url": "https://bb.example.com", "password": "pw"}
-        assert bridge.id == 5
-        assert bridge.webhook_secret == "whsec_once"
-        # password is never present on the returned object
-        assert not hasattr(bridge, "password")
-
-    @responses.activate
-    def test_create_with_owner_handle_and_connection_result(self, http):
-        responses.add(
-            responses.POST,
-            f"{BASE}/bridges",
-            json={
-                "id": 6,
-                "name": "my mac",
-                "server_url": "https://bb.example.com",
-                "status": "active",
-                "created_at": "2026-05-29T00:00:00Z",
-                "owner_handle": "+15550001111",
-                "webhook_secret": "whsec_once",
-                "connection_ok": True,
-                "connection_error": None,
-            },
-            status=201,
-        )
-        bridge = Bridges(http).create(
-            server_url="https://bb.example.com", password="pw", owner_handle="+15550001111"
-        )
-        body = json.loads(responses.calls[0].request.body)
-        assert body["owner_handle"] == "+15550001111"
-        assert bridge.owner_handle == "+15550001111"
-        assert bridge.connection_ok is True
-
-    @responses.activate
     def test_test_endpoint(self, http):
         responses.add(
             responses.POST,
             f"{BASE}/bridges/5/test",
-            json={"ok": False, "detail": "BlueBubbles connection check failed (HTTP 401)"},
+            json={"ok": False, "detail": "connection check failed (HTTP 401)"},
             status=200,
         )
         result = Bridges(http).test(5)
@@ -3745,25 +3533,6 @@ class TestBridges:
         bridges = Bridges(http).list()
         assert len(bridges) == 1
         assert bridges[0].id == 1
-        assert bridges[0].webhook_secret is None  # not returned on list
-
-    @responses.activate
-    def test_rotate_secret_returns_new_secret(self, http):
-        responses.add(
-            responses.POST,
-            f"{BASE}/bridges/5/rotate-secret",
-            json={
-                "id": 5,
-                "name": "m",
-                "server_url": "https://a",
-                "status": "active",
-                "created_at": "2026-05-29T00:00:00Z",
-                "webhook_secret": "whsec_new",
-            },
-            status=200,
-        )
-        bridge = Bridges(http).rotate_secret(5)
-        assert bridge.webhook_secret == "whsec_new"
 
     @responses.activate
     def test_update_sends_only_provided(self, http):

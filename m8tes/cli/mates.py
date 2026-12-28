@@ -184,7 +184,7 @@ class MateCLI:
             role: Optional teammate role/identity
             goals: Optional goals and metrics payload (plain text)
             inbound_imessage_enabled: Enable inbound Apple Messages routing
-            imessage_chat_guid: BlueBubbles chat GUID used for inbound routing and replies
+            imessage_chat_guid: The chat to answer: the number that texts it (E.164)
         """
         role = role.strip() if isinstance(role, str) else role
         if not role:
@@ -848,7 +848,7 @@ class MateCLI:
             name: New name (optional)
             instructions: New instructions (optional)
             inbound_imessage_enabled: Enable or disable Apple Messages routing
-            imessage_chat_guid: Updated BlueBubbles chat GUID
+            imessage_chat_guid: New chat to answer (E.164 number)
         """
         # Get current teammate (validates the ID before patching)
         instance = self.client.agents.get(_parse_mate_id(mate_id), **self.scope)

@@ -201,7 +201,8 @@ class Billing:
     def set_overage(self, *, enabled: bool, monthly_cap_cents: int) -> Usage:
         """Opt in/out of usage overage and set the monthly spend cap (cents).
 
-        Available only when the catalog plan has ``overage_available=True``.
+        Available only when the catalog plan has ``overage_available=True``, and only with
+        a default card on the subscription (402 ``NO_SAVED_PAYMENT_METHOD`` otherwise).
         Off by default. Once enabled, runs beyond your plan's included allotment
         bill at the per-run overage rate until the cap is hit. Returns the refreshed
         usage so you can confirm the new state in one call.

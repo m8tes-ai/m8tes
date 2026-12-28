@@ -1,1 +1,0 @@
-- **`bridges` docstrings say iMessage is in private beta.** `provision`, `provision_blooio`, `create`, `regenerate_link_code` and switching a bridge on with `update` raise HTTP 403 `feature_disabled` while it is off, and retrying will not help. `update` now documents that switching a disabled self-hosted bridge back on returns a new webhook secret once.

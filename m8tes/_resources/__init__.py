@@ -32,7 +32,6 @@ from .teammates import Agents, Teammates
 from .teams import Teams
 from .triggers import Triggers
 from .users import Users
-from .value import Value
 from .webhooks import Webhooks
 
 __all__ = [
@@ -70,6 +69,5 @@ __all__ = [
     "Teams",
     "Triggers",
     "Users",
-    "Value",
     "Webhooks",
 ]

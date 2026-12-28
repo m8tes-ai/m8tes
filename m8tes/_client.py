@@ -39,7 +39,6 @@ from ._resources import (
     Teams,
     Triggers,
     Users,
-    Value,
     Webhooks,
 )
 
@@ -105,7 +104,6 @@ class M8tes:
         self.permissions = Permissions(self._http)
         self.skills = Skills(self._http)
         self.users = Users(self._http)
-        self.value = Value(self._http)
         self.home_brief = HomeBrief(self._http)
         self.settings = Settings(self._http)
         self.judgments = Judgments(self._http)

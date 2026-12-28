@@ -258,8 +258,8 @@ class Runs:
         an open binary file object. Uploads use the multipart /runs/with-files
         endpoint; every other argument works exactly the same.
 
-        Set human_in_the_loop=True to enable interactive features
-        (clarifying questions, tool approval, plan mode).
+        The agent may ask questions in every mode. Pass human_in_the_loop=False with
+        permission_mode="autonomous" to stop it asking.
 
         The four built-in tool toggles (memory, history, task_setup_tools,
         feedback) are run-level overrides. Leave them None to inherit the

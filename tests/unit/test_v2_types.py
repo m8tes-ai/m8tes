@@ -306,6 +306,7 @@ class TestTeammateParsesEveryFieldItDeclares:
             "name": "Bot",
             "prompt_profile": "bare",
             "disabled_builtin_tools": ["feedback", "notify"],
+            "look": "cobalt-tall",
         }
         parsed = Teammate.from_dict(payload)
         for key, value in payload.items():

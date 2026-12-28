@@ -1,1 +1,0 @@
-- The model guide no longer lists MiniMax M4 as lacking a zero-retention host. Check `models.list()` for current provider support.

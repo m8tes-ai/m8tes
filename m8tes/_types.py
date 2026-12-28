@@ -423,6 +423,9 @@ class Teammate:
     # Manual roster position (lower sorts first); None until the user places it.
     # Sort by COALESCE(display_order, id) ascending.
     display_order: int | None = None
+    # The agent's face as "<glaze>-<body>", e.g. "cobalt-tall": picked by its owner, else a
+    # stable one dealt by the server. None only for the Lead mate.
+    look: str | None = None
     # Mate Group membership (optional); see client.groups.
     group_id: int | None = None
     group_name: str | None = None
@@ -478,6 +481,7 @@ class Teammate:
             prompt_profile=data.get("prompt_profile") or "platform",
             disabled_builtin_tools=data.get("disabled_builtin_tools") or [],
             display_order=data.get("display_order"),
+            look=data.get("look"),
             group_id=data.get("group_id"),
             group_name=data.get("group_name"),
             last_active_at=data.get("last_active_at"),
@@ -644,57 +648,33 @@ class GroupShareResult:
 
 @dataclass
 class Bridge:
-    """A BlueBubbles bridge (Apple Messages connection).
+    """A dedicated iMessage number connected to the account.
 
-    Two kinds: ``hosted`` (m8tes-hosted shared server — one-click ``provision()``; creds are
-    platform-managed) and ``self_hosted`` (you run your own BlueBubbles server). For hosted
-    bridges, ``m8tes_handle`` is the number your team texts and ``link_code`` is the code each
-    member texts once to link their phone. The password is write-only (never returned);
-    ``webhook_secret`` is populated ONLY on self-hosted create / rotate_secret (shown once).
+    ``kind`` is ``"blooio"``. ``"hosted"`` and ``"self_hosted"`` are bridges of connection
+    types that were removed: they can only be renamed, disabled or deleted.
     """
 
     id: int
     name: str
-    server_url: str
     status: str
     created_at: str
-    kind: str = "self_hosted"
-    owner_handle: str | None = None
+    kind: str = "blooio"
     last_seen_at: str | None = None
     last_outbound_ok_at: str | None = None
-    # Hosted bridges: the m8tes number/email your team texts + the active link code.
-    m8tes_handle: str | None = None
-    link_code: str | None = None
-    link_code_expires_at: str | None = None
-    # Hosted bridges: True when the active code links exactly one phone, then is consumed.
-    link_code_single_use: bool = False
-    # Managed (blooio) bridges: the dedicated iMessage number connected to this account.
+    # The number people text.
     provider_number: str | None = None
-    webhook_secret: str | None = None
-    # Connection health-check result — populated only on self-hosted create.
-    connection_ok: bool | None = None
-    connection_error: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> Bridge:
         return cls(
             id=data["id"],
             name=data["name"],
-            server_url=data["server_url"],
             status=data.get("status", "active"),
             created_at=data.get("created_at", ""),
-            kind=data.get("kind", "self_hosted"),
-            owner_handle=data.get("owner_handle"),
+            kind=data.get("kind", "blooio"),
             last_seen_at=data.get("last_seen_at"),
             last_outbound_ok_at=data.get("last_outbound_ok_at"),
-            m8tes_handle=data.get("m8tes_handle"),
-            link_code=data.get("link_code"),
-            link_code_expires_at=data.get("link_code_expires_at"),
-            link_code_single_use=bool(data.get("link_code_single_use", False)),
             provider_number=data.get("provider_number"),
-            webhook_secret=data.get("webhook_secret"),
-            connection_ok=data.get("connection_ok"),
-            connection_error=data.get("connection_error"),
         )
 
 
@@ -763,25 +743,6 @@ class ChannelInstallLinks:
         return cls(
             slack=SlackInstallLink.from_dict(data["slack"]),
             github=GitHubInstallLink.from_dict(github) if github else None,
-        )
-
-
-@dataclass
-class HandleLink:
-    """A verified iMessage handle (phone/email) linked to a hosted bridge's account."""
-
-    id: int
-    handle: str
-    verified_at: str
-    label: str | None = None
-
-    @classmethod
-    def from_dict(cls, data: dict) -> HandleLink:
-        return cls(
-            id=data["id"],
-            handle=data["handle"],
-            verified_at=data.get("verified_at", ""),
-            label=data.get("label"),
         )
 
 
@@ -1206,8 +1167,8 @@ class Trigger:
     next_run: str | None = None
     #: Schedules only. Why the SYSTEM stopped this schedule: ``funding_required`` (no usable
     #: plan or paid balance), ``model_connection_required`` (no model provider connected)
-    #: or ``inactive_account`` (a free account away for 30 days). None while it runs and
-    #: when a person paused it.
+    #: or ``inactive_account`` (a free account nobody used for 30 days; it restarts by
+    #: itself once somebody does). None while it runs and when a person paused it.
     pause_reason: str | None = None
     #: Schedules only, and only when listed with ``include_last_run=True``: the newest run
     #: this schedule started in the last 14 days. None otherwise.
@@ -3409,148 +3370,6 @@ class InvokableSkill:
             name=data["name"],
             description=data["description"],
             kind=data["kind"],
-        )
-
-
-@dataclass
-class ValueUseCase:
-    """A business responsibility inferred from actual agent work."""
-
-    id: int
-    name: str
-    goal: str
-    status: str
-    measurement_model: dict[str, Any]
-    responsible_user_id: int | None
-    source_run_id: int | None
-    user_id: str | None
-    created_at: str
-    updated_at: str
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ValueUseCase:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            goal=data["goal"],
-            status=data["status"],
-            measurement_model=data.get("measurement_model", {}),
-            responsible_user_id=data.get("responsible_user_id"),
-            source_run_id=data.get("source_run_id"),
-            user_id=data.get("user_id"),
-            created_at=data.get("created_at", ""),
-            updated_at=data.get("updated_at", ""),
-        )
-
-
-@dataclass
-class ValueObservation:
-    """One measured, attributed, estimated, or unquantified outcome."""
-
-    id: int
-    use_case_id: int
-    kind: str
-    evidence_level: str
-    title: str
-    amount_usd: str | None
-    metric_name: str | None
-    metric_value: str | None
-    metric_unit: str | None
-    evidence: list[dict[str, Any]]
-    source_run_id: int | None
-    observed_at: str
-    confirmation_status: str
-    confirmed_by_user_id: int | None
-    confirmed_at: str | None
-    created_at: str
-    updated_at: str
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ValueObservation:
-        return cls(
-            id=data["id"],
-            use_case_id=data["use_case_id"],
-            kind=data["kind"],
-            evidence_level=data["evidence_level"],
-            title=data["title"],
-            amount_usd=data.get("amount_usd"),
-            metric_name=data.get("metric_name"),
-            metric_value=data.get("metric_value"),
-            metric_unit=data.get("metric_unit"),
-            evidence=data.get("evidence", []),
-            source_run_id=data.get("source_run_id"),
-            observed_at=data["observed_at"],
-            confirmation_status=data["confirmation_status"],
-            confirmed_by_user_id=data.get("confirmed_by_user_id"),
-            confirmed_at=data.get("confirmed_at"),
-            created_at=data.get("created_at", ""),
-            updated_at=data.get("updated_at", ""),
-        )
-
-
-@dataclass
-class ValueUseCaseReport:
-    """Cost and evidenced value for one inferred use case in a report window."""
-
-    use_case: ValueUseCase
-    cost_usd: str
-    verified_value_usd: str
-    pending_value_usd: str
-    verified_value_by_kind: dict[str, str]
-    pending_value_by_kind: dict[str, str]
-    unquantified_observations: int
-    benefit_cost_multiple: str | None
-    roi: str | None
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ValueUseCaseReport:
-        return cls(
-            use_case=ValueUseCase.from_dict(data["use_case"]),
-            cost_usd=data["cost_usd"],
-            verified_value_usd=data["verified_value_usd"],
-            pending_value_usd=data["pending_value_usd"],
-            verified_value_by_kind=data.get("verified_value_by_kind", {}),
-            pending_value_by_kind=data.get("pending_value_by_kind", {}),
-            unquantified_observations=data.get("unquantified_observations", 0),
-            benefit_cost_multiple=data.get("benefit_cost_multiple"),
-            roi=data.get("roi"),
-        )
-
-
-@dataclass
-class ValueReport:
-    """Executive value summary for a period."""
-
-    start_date: str
-    end_date: str
-    metered_cost_usd: str
-    attributed_cost_usd: str
-    shared_cost_usd: str
-    unattributed_cost_usd: str
-    verified_value_usd: str
-    pending_value_usd: str
-    verified_value_by_kind: dict[str, str]
-    pending_value_by_kind: dict[str, str]
-    benefit_cost_multiple: str | None
-    roi: str | None
-    use_cases: list[ValueUseCaseReport]
-
-    @classmethod
-    def from_dict(cls, data: dict) -> ValueReport:
-        return cls(
-            start_date=data["start_date"],
-            end_date=data["end_date"],
-            metered_cost_usd=data["metered_cost_usd"],
-            attributed_cost_usd=data["attributed_cost_usd"],
-            shared_cost_usd=data["shared_cost_usd"],
-            unattributed_cost_usd=data["unattributed_cost_usd"],
-            verified_value_usd=data["verified_value_usd"],
-            pending_value_usd=data["pending_value_usd"],
-            verified_value_by_kind=data.get("verified_value_by_kind", {}),
-            pending_value_by_kind=data.get("pending_value_by_kind", {}),
-            benefit_cost_multiple=data.get("benefit_cost_multiple"),
-            roi=data.get("roi"),
-            use_cases=[ValueUseCaseReport.from_dict(row) for row in data.get("use_cases", [])],
         )
 
 

@@ -1,1 +1,0 @@
-- `RunFile.sha256`: hash of the stored copy of a finished run's file (`None` when none is stored); it is the download's ETag.

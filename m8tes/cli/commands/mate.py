@@ -105,7 +105,7 @@ class CreateCommand(Command):
         )
         parser.add_argument(
             "--imessage-chat-guid",
-            help="BlueBubbles chat GUID used for inbound iMessage routing and replies",
+            help="The chat to answer: the number that texts it (E.164)",
         )
         parser.add_argument(
             "--non-interactive",
@@ -523,7 +523,7 @@ class UpdateCommand(Command):
         )
         parser.add_argument(
             "--imessage-chat-guid",
-            help="Updated BlueBubbles chat GUID for this agent",
+            help="New chat to answer: the number that texts it (E.164)",
         )
         parser.add_argument(
             "--non-interactive",

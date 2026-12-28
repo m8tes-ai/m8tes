@@ -4,6 +4,16 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- `human_in_the_loop` is on in every mode when omitted. An autonomous run whose question nobody
+  answers goes on after about 10 minutes. Pass `False` to stop it asking.
+
+### Removed
+
+- **iMessage has one connection type: a dedicated number.** `client.bridges.create`, `provision`, `regenerate_link_code`, `list_handles`, `remove_handle` and `rotate_secret` are removed, with `HandleLink`, the `server_url`, `password` and `owner_handle` arguments of `update`, and the `Bridge` fields only those connections used. Use `client.bridges.provision_blooio(number)`. A bridge of a removed type can still be listed, renamed, disabled and deleted.
+- **`client.value` is removed**, with `ValueUseCase`, `ValueObservation`, `ValueReport` and `ValueUseCaseReport`. The `/api/v2/value` endpoints behind it are gone. The Lead mate explains what the work was worth in its regular report, with links to the runs; read cost with `client.billing.usage()` and `client.billing.usage_breakdown()`.
+
 ### Fixed
 
 - `PermissionRequest.resume_deferred`: `"capacity"` when `runs.approve()` saved the decision but
@@ -11,8 +21,71 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `Teammate.look` and `agents.update(id, look=...)`: the agent's face, saved on the agent so everyone sees the same one. `look=None` goes back to the one it was dealt.
+- **`client.home_brief.set_prefs` takes `order` and `sizes`.** Set the order of your Home Brief tiles and give each one `small`, `medium` or `large`. Leave them out to keep what is saved.
 - `runs.list(teammate_ids=[...], exclude_teammate_ids=[...])`: the runs of several mates, or every
   mate but some, filtered by the server so pages stay right.
+`mcp_servers.create()` and `mcp_servers.update()` take `secrets`, the named keys of a `multi_key` or `token_exchange` custom tool (an API that needs several keys at once, or a login that returns a short-lived token).
+agents.set_repo_env_key(agent_id, repo_id, key, value) adds or replaces one repo secret without resending the others.
+`client.settings.update(contact_email=..., contact_slack=..., quiet_weekends=...)` chooses what your mates may send you outside the app. The platform enforces it on every send.
+`mcp_servers.update()` takes `visibility` (`personal`, the default, or `organization`) to share a custom tool with your organization, and `McpServer` reports it. Only the person who owns the tool can change it.
+- `client.billing.usage_breakdown(group_by="teammate" | "task")` says which mate or task uses your plan. Each group in `.groups` has `runs`, `delivered_runs`, `share_of_use` (a fraction of the window's plan use) and `median_run_tokens`; `.totals` covers the whole window. The window defaults to the last 7 UTC days and may be at most 93. A run counts once however many times it finished, and no dollar figure is returned.
+- `Run.model` and `Run.effort` name the model and reasoning effort a run is on. A run keeps both for every follow-up, resume and retry; both are `None` until its first turn.
+- `client.account.add_reply_address(email)`, `list_reply_addresses()` and `remove_reply_address(id)` manage the addresses you write from besides the one on your account. Adding mails a confirmation link to the new address and stores nothing until its owner confirms; a confirmed address counts as you on a mate's own reply address, for a reply that names one of that mate's runs. Session-authenticated only: an `m8_` key gets a 403.
+- `client.runs.list(...)` takes `trigger_source` (`"schedule"`, `"manual"` or `"trigger"`), `created_after` (a `datetime` or an ISO 8601 string) and `started_by_teammate_id`. With `trigger_source="schedule"` and `created_after` it lists what a schedule ran today. `client.triggers.list(include_last_run=True)` fills `last_run` (a `TriggerLastRun`) and `failure_streak` on each schedule, and `Trigger.pause_reason` says why the system paused a schedule: `funding_required`, `model_connection_required` or `inactive_account`.
+- `client.billing.usage_breakdown(..., tokens_by="day")` counts each token on the day it was processed, as `usage_timeseries()` does, so the groups add up to that read's `total_tokens`. A teammate that only continued an older run still appears, with `runs` 0. The default, `"run"`, is unchanged: a run's whole total counts on the day it was created.
+- `RunFile.origin`: `"input"` for a file you attached to the run, `"output"` for one the mate made, `None` when the run has no record of its uploads. `runs.list_files()` now lists the mate's files first.
+- `client.runs.list(q=..., team_id=...)`: `q` finds a run again by mate name, task name, first request or conversation text (case-insensitive; mate names, task names and the first 200 characters of the first request are searched across the whole history, the full conversation text in the newest 1,000 runs of the rest of the filter, so pair it with `teammate_id` or `team_id` to reach further back). `team_id` keeps the runs of mates in a team or any team under it. Both survive `auto_paging_iter()`.
+- `PermissionRequest.remember_blocked_reason`: one plain sentence, written by the server, for why `can_remember` is `False` (a shared run, a command that is not on the reviewed list, a field the remember rule does not know, a decision made each time). `None` when the control is offered.
+- `runs.reply(..., model=, effort=)` switches the run to another model or reasoning effort from that reply on, on any provider. The run keeps it for every later reply, resume and retry. A run still executing refuses it with a 409, like the other per-reply settings. `Run.prompt_cache_ttl_seconds` says how long the saved conversation stays warm (300 or 3600 seconds), which is how long a switch would throw away.
+- `client.settings.update(default_effort=...)` and `AccountSettings.default_effort` set how hard new runs think (`low`, `medium`, `high`, `xhigh` or `max`) when no run, task or mate names a depth. It applies to runs in your own account only, not to runs for your end-users. Pass `None` to return to the platform default; omit it to leave it unchanged.
+- `client.runs.list(created_before=...)` keeps runs created strictly before an instant (an ISO 8601 string or a `datetime`). With `created_after` it names a window, so you can ask for one day without paging past every newer run.
+- `client.runs.list(active_after=..., active_before=...)` keeps runs whose latest message or follow-up is inside a window (an ISO 8601 string or a `datetime`). A follow-up on an older run stays in today. `created_after` still means when the run was created.
+- `client.runs.continue_stopped(run_ids=None)` resumes the runs a plan limit stopped, paced by the plans that are open. It returns a `ContinueStoppedRuns` with the run ids that `started`, the ones left `waiting` (untouched, queued start and tries intact), the `skipped` ones (each with a stable `reason`: every run you named in `run_ids` that cannot be continued and, without `run_ids`, a stopped run whose start was refused or that changed while the call worked), `plans_connected`, `plans_open` and `next_plan_opens_at`, which is set only when every connected plan is closed and nothing was started. A run whose work was already started again as a new run (`retried_by_run_id` is set) is left out, because the retry is the run to continue. Omit `run_ids` for every stopped run of the account; pass up to 200 ids to be told why a run was left alone.
+Add account.dictation_status() and account.dictation_grant() for the optional session-only voice pilot.
+- `documents.update(document_id, archived=True)` archives a document and `archived=False` restores it. An archived document leaves the prompt index and the 50-document cap but stays readable. `documents.list(..., include_archived=True)` lists them, and every document carries `archived_at`.
+- `documents.download(document_id, format=...)` returns a document as its saved text (`"original"`), a presentable page (`"html"`) or a PDF (`"pdf"`). A markdown report written with `format: deck` comes back as a 16:9 slide deck as `"html"` or `"pdf"`. `documents.list()` rows carry `preview`, the opening 1,500 characters of each document.
+- **`client.home_brief` reads and writes the Home Brief.** `get()` returns the newest version and the live platform numbers, `put(brief)` replaces it (`{headline, scopes, tiles, sections}`: up to six tiles for the company, each team and each mate; a refused write raises `ValidationError` with the reasons and changes nothing), `set_prefs(hidden=, pinned=)`, `rollback(version=)` and `versions()`.
+- `client.agent_requests`: list, create, get and answer questions a Mate asks the person's own coding agent.
+- `client.triggers.list(include_last_run=True)` now also fills `Trigger.missed_occurrence_at`: the first time a schedule was due, after its newest run, that is more than an hour past with no run. A missed occurrence leaves no run behind, so this is where it shows.
+- `client.model_connections.list()` returns each connected account's `state` (`ModelConnectionPlanState`): when the plan reopens (`reopens_at`, `reopens_source`), what it last refused (`last_refused_at`, `last_refused_reason`, `last_refused_model`), `refusals_14d` and `last_served_run_at`. `None`, or a zero count, means not known. The responses to connecting or disconnecting carry `state=None`.
+- `client.model_connections.get_default()` reads the account default for new runs (`"auto"`, `"m8tes"` or a connected provider). `use_m8tes()` makes m8tes inference the default on a Teams plan, and `apply_default` accepts `"m8tes"`. `clear_default()` now says it returns the default to Auto.
+`models.list()` now preserves `subscription_provider` so callers can distinguish a connected plan from the model author. The service rechecks access when the run starts.
+- `client.runs.needs_you(limit=...)` returns up to 50 waiting runs. The default is still the top three.
+- `client.model_connections.list()` returns `state.windows` (`ModelConnectionPlanWindow`): each usage window still ahead (`kind`, `used` from 0 to 1, `resets_at`, `observed_at`). Empty when nothing current is known. A reading whose reset has passed is left out.
+- `PermissionRequest.remember_scope`: one plain sentence, written by the server, for exactly what an Always allow on the card covers. `None` when `can_remember` is `False`.
+`client.removed_context.list()` and `client.removed_context.restore(id)`: bring back a memory or document an agent removed in the last 30 days.
+- `client.runs.wake(run_id)` starts a finished run's sandbox ahead of a reply, so the reply does not wait for the restore (36 to 61 seconds at the median). Call it when your user starts typing, and at most every 30 seconds while they go on. It is a hint: it returns `None` for any run you can read and starts nothing unless the run is finished, a person started it, its sandbox is resting, and the account can pay for the reply and has room. Pass `user_id` when the account has strict multi-tenant mode on.
+- `RunFile.sha256`: hash of the stored copy of a finished run's file (`None` when none is stored); it is the download's ETag.
+- `PermissionRequest.outbound`: for a gated call that sends a message, who it goes to and the exact text, as the approval card shows them.
+- `runs.list(sort="recent")`: newest first by the time a run list shows (last activity for a finished run, creation otherwise).
+`runs.stream(run_id, after_id=...)` rejoins a run's live stream after the last event you applied. Every event now carries an `id:` line; when the server still has the frames after it, only those arrive (the response has `X-Stream-Resumed`), so a dropped connection no longer replays the whole run.
+`tasks.create(event_overlap=...)`, `tasks.update(event_overlap=...)` and `Task.event_overlap`: `"join_live_run"` queues a webhook or app event on the run an earlier event started instead of starting another run. The default `"new_run"` keeps one run per event.
+
+### Changed
+
+- `client.billing.topup()` and `set_auto_reload()` docstrings state the new limits: top-ups start at $10 and the largest depends on your plan (`Balance.max_topup_cents`; a new account can add up to $500 in 24 hours), reloads start at $10 and go up to `Balance.max_auto_reload_cents`, auto-reload charges at most three reloads in 24 hours and turns itself off after two failed charges in a row. `Balance` gains `min_topup_cents`, `max_topup_cents` and `max_auto_reload_cents`.
+- **`signup()` docs: an unverified account can complete 3 runs before it must verify** (was 25), matching the server.
+- **`bridges` docstrings say iMessage is in private beta.** `provision`, `provision_blooio`, `create`, `regenerate_link_code` and switching a bridge on with `update` raise HTTP 403 `feature_disabled` while it is off, and retrying will not help. `update` now documents that switching a disabled self-hosted bridge back on returns a new webhook secret once.
+`m8tes.signup()` docs: omit `require_end_user_id` and a new API account starts open (no `user_id` needed); the first call with a `user_id` switches strict mode on.
+- `PermissionRequest.script` is now set for the run of a script tool too, not only for the gate that creates one. Its `origin` lists every origin the script may send to, separated by commas, and `preview` is the first 40 lines of its source. The approval card, Slack and the approval email read the same list.
+- `m8tes auth logout` (and `AuthService.logout()`) ends only the session it was called with, so signing out on one machine no longer signs out the others. `m8tes auth logout` now says so. To end every session, call `client.account.revoke_sessions()`.
+- A new account starts at $0: the $1 API test credit is no longer granted. The README and `signup()` docs now add funds (`client.billing.topup(amount_cents=1000)`) or connect a model subscription before the first run.
+- The PyPI summary says 190+ integrations, the same number as the README and m8tes.ai. It said 150+.
+- `Usage.concurrent_runs_limit` is documented as this account's limit, which on a paid plan is a default m8tes raises on request (support@m8tes.ai), not the most it can run. An account-scope `SANDBOX_CONCURRENCY_LIMIT` 429 on a paid plan carries `request_increase_email` in its details.
+
+### Fixed
+
+- `PermissionRequest.resume_deferred`: `"capacity"` when `runs.approve()` saved the decision but
+  the mate waits because the account is already at its run limit. `None` on every other response.
+- Two file uploads on one client, from two threads, no longer make each other fail. The client used to take the JSON `Content-Type` off its shared session for an upload and put it back afterwards, so one finished upload could put `application/json` onto another upload that was still being sent or retried, and the server rejected that upload. The header is now set on each request and never on the shared session. A `content-type` header you pass in lower case is also dropped from an upload, so the body keeps its multipart boundary.
+- `runs.create_and_wait()` no longer forces `memory`, `history`, `task_setup_tools` and `feedback` on. An agent that had turned one off got it back for every run started this way; they now follow the agent, as `runs.create()` already did. It also takes `files=` and `idempotency_key=` like `runs.create()`, so a retried call can reuse its key.
+- The model guide no longer lists MiniMax M4 as lacking a zero-retention host. Check `models.list()` for current provider support.
+- `client.settings.update()` now explains that `metadata_only` keeps run metadata, starting instructions and configuration, and clears tool arguments for paused approvals when the run ends.
+
+### Security
+
+- A key created with an API key now belongs to that key: rotating or revoking the creating key revokes it too, all the way down, so a leaked key cannot leave behind a key that outlives it. `client.keys.rotate(key_id)` with an API key works only on that key and keys it created (others get a 403); a signed-in session can still rotate any key. `client.account.delete()` needs a session token; an `m8_` key gets a 403.
 
 ## [4.50.0] - 2026-11-05
 

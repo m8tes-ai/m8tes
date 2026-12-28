@@ -64,6 +64,14 @@ def test_set_prefs_sends_both_lists(http):
 
 
 @responses.activate
+def test_set_prefs_sends_an_order_and_sizes_only_when_given(http):
+    responses.add(responses.PUT, f"{BASE}/home-brief/prefs", json=STATE)
+    HomeBrief(http).set_prefs(order=[], sizes={"a": "large"})
+    sent = json.loads(responses.calls[0].request.body)
+    assert sent == {"hidden": [], "pinned": [], "order": [], "sizes": {"a": "large"}}
+
+
+@responses.activate
 def test_rollback_sends_the_version_only_when_given(http):
     responses.add(responses.POST, f"{BASE}/home-brief/rollback", json=STATE)
     HomeBrief(http).rollback()

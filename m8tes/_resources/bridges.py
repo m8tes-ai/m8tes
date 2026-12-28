@@ -1,14 +1,11 @@
-"""Bridges resource — per-account BlueBubbles (Apple Messages) server connections.
+"""Bridges resource — the account's iMessage lines.
 
-iMessage is in private beta: calls that set up or switch on a connection (``provision``,
-``provision_blooio``, ``create``, ``regenerate_link_code``, and ``update`` with
-``status="active"`` or a new ``server_url``) raise HTTP 403 ``feature_disabled`` until it
-opens. Reading, renaming, disabling and deleting an existing bridge always work.
+A bridge is a dedicated iMessage number, run by Blooio. Connect one with ``provision_blooio``
+and bind an agent to it via ``agents.create/update(bridge_id=...)``.
 
-A bridge holds a customer's BlueBubbles server URL + password + webhook secret.
-Bind an agent to a bridge via ``agents.create/update(bridge_id=...)``. The
-webhook secret is generated server-side and returned ONCE (on create / rotate_secret);
-the password is write-only and never returned.
+iMessage is in private beta: ``provision_blooio`` and ``update`` with ``status="active"`` raise
+HTTP 403 ``feature_disabled`` until it opens. Reading, renaming, disabling and deleting an
+existing bridge always work.
 """
 
 from __future__ import annotations
@@ -17,30 +14,17 @@ import builtins
 from typing import TYPE_CHECKING
 
 from .._http import seg
-from .._types import Bridge, HandleLink
+from .._types import Bridge
 
 if TYPE_CHECKING:
     from .._http import HTTPClient
 
 
 class Bridges:
-    """client.bridges — manage Apple Messages (BlueBubbles) connections for the account."""
+    """client.bridges — manage the account's dedicated iMessage numbers."""
 
     def __init__(self, http: HTTPClient):
         self._http = http
-
-    def provision(self) -> Bridge:
-        """Connect m8tes-hosted iMessage in one call (no server to run yourself).
-
-        Idempotent — returns the account's hosted bridge if it already has one. The result
-        carries ``bridge.m8tes_handle`` (the number your users text) and ``bridge.link_code``
-        (the code each user texts once to link their phone). Raises if the platform's central
-        BlueBubbles server isn't configured (HTTP 503).
-
-        iMessage is in private beta. While it is off for your account, this raises with HTTP
-        403 and code ``feature_disabled``; retrying will not help."""
-        resp = self._http.request("POST", "/bridges/provision")
-        return Bridge.from_dict(resp.json())
 
     def provision_blooio(
         self, number: str, *, api_key: str | None = None, user_id: str | None = None
@@ -66,52 +50,6 @@ class Bridges:
         resp = self._http.request("POST", "/bridges/provision-blooio", json=body)
         return Bridge.from_dict(resp.json())
 
-    def regenerate_link_code(self, bridge_id: int, single_use: bool = False) -> Bridge:
-        """Rotate a hosted bridge's link code (previously shared codes stop working).
-
-        ``single_use=True`` issues a one-shot code consumed on the first phone that links (the
-        safest way to hand a code to a single person on the shared m8tes number); the default
-        keeps the code multi-use for team onboarding.
-
-        iMessage is in private beta. While it is off for your account, this raises with HTTP
-        403 and code ``feature_disabled``; retrying will not help.
-        """
-        # Only send a body when opting in, so a bodiless request still works against older servers.
-        json = {"single_use": True} if single_use else None
-        resp = self._http.request("POST", f"/bridges/{seg(bridge_id)}/link-code", json=json)
-        return Bridge.from_dict(resp.json())
-
-    def list_handles(self, bridge_id: int) -> builtins.list[HandleLink]:
-        """List the phone numbers/emails verified (linked) to a hosted bridge."""
-        resp = self._http.request("GET", f"/bridges/{seg(bridge_id)}/handles")
-        return [HandleLink.from_dict(d) for d in resp.json()["data"]]
-
-    def remove_handle(self, bridge_id: int, handle_id: int) -> None:
-        """Unlink a verified handle so it can no longer reach the account over iMessage."""
-        self._http.request("DELETE", f"/bridges/{seg(bridge_id)}/handles/{seg(handle_id)}")
-
-    def create(
-        self,
-        *,
-        server_url: str,
-        password: str,
-        name: str = "BlueBubbles",
-        owner_handle: str | None = None,
-    ) -> Bridge:
-        """Register a bridge. The returned ``bridge.webhook_secret`` is shown once —
-        configure it as the BlueBubbles webhook secret immediately.
-
-        Pass ``owner_handle`` (your own iMessage phone/email) to text the Lead Mate
-        (your inbound-default agent) right away, without editing its allowlist.
-
-        iMessage is in private beta. While it is off for your account, this raises with HTTP
-        403 and code ``feature_disabled``; retrying will not help."""
-        body: dict = {"name": name, "server_url": server_url, "password": password}
-        if owner_handle is not None:
-            body["owner_handle"] = owner_handle
-        resp = self._http.request("POST", "/bridges", json=body)
-        return Bridge.from_dict(resp.json())
-
     def list(self) -> builtins.list[Bridge]:
         resp = self._http.request("GET", "/bridges")
         return [Bridge.from_dict(d) for d in resp.json()["data"]]
@@ -121,48 +59,26 @@ class Bridges:
         return Bridge.from_dict(resp.json())
 
     def update(
-        self,
-        bridge_id: int,
-        *,
-        name: str | None = None,
-        server_url: str | None = None,
-        password: str | None = None,
-        status: str | None = None,
-        owner_handle: str | None = None,
+        self, bridge_id: int, *, name: str | None = None, status: str | None = None
     ) -> Bridge:
-        """Rename, disable, or change a bridge's server, password or owner handle.
-
-        Switching a disabled self-hosted bridge back on (``status="active"``) issues a new
-        webhook secret, returned once as ``bridge.webhook_secret``; the old one stops working
-        at once. Configure the new one in BlueBubbles.
+        """Rename a bridge, or switch it off (``status="disabled"``) or on (``"active"``).
 
         While iMessage is in private beta and off, ``status="active"`` on a disabled bridge
-        or a new ``server_url`` raises HTTP 403 ``feature_disabled``.
+        raises HTTP 403 ``feature_disabled``. A bridge of a removed connection type (``kind``
+        other than ``"blooio"``) cannot be switched back on (HTTP 400).
         """
         body: dict = {}
         if name is not None:
             body["name"] = name
-        if server_url is not None:
-            body["server_url"] = server_url
-        if password is not None:
-            body["password"] = password
         if status is not None:
             body["status"] = status
-        if owner_handle is not None:
-            body["owner_handle"] = owner_handle
         resp = self._http.request("PATCH", f"/bridges/{seg(bridge_id)}", json=body)
         return Bridge.from_dict(resp.json())
 
-    def rotate_secret(self, bridge_id: int) -> Bridge:
-        """Rotate the webhook secret. The old secret stays valid (grace) until the
-        next rotation; the new ``bridge.webhook_secret`` is returned once."""
-        resp = self._http.request("POST", f"/bridges/{seg(bridge_id)}/rotate-secret")
-        return Bridge.from_dict(resp.json())
-
     def test(self, bridge_id: int) -> dict:
-        """Check the bridge's BlueBubbles server is reachable and the password is accepted.
+        """Check that Blooio is reachable and accepts the bridge's key.
 
-        No message is sent (it pings the server). Returns ``{"ok": bool, "detail": str|None}``
+        No message is sent. Returns ``{"ok": bool, "detail": str|None}``
         — use it to debug a bridge that isn't receiving or sending messages."""
         resp = self._http.request("POST", f"/bridges/{seg(bridge_id)}/test")
         result: dict = resp.json()

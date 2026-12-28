@@ -1,1 +1,0 @@
-- **`signup()` docs: an unverified account can complete 3 runs before it must verify** (was 25), matching the server.

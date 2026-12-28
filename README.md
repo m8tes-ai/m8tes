@@ -70,8 +70,8 @@ print(usage.plan, usage.runs_used, usage.runs_limit, usage.overage_used_cents)
 for plan in client.billing.plans(include_free=True):
     print(plan.slug, plan.display_name, plan.included_runs, plan.monthly_price_cents)
 
-# Platform-inference team plans expose plan.overage_available=true and can opt in
-# to usage overage with a monthly spend cap.
+# Individual and Teams (plan.overage_available=true) can opt in to usage overage with a
+# monthly spend cap. The subscription needs a default card.
 client.billing.set_overage(enabled=True, monthly_cap_cents=5000)  # $50 cap
 ```
 
@@ -79,7 +79,7 @@ Every new account starts unfunded. API runs with a `user_id` bill the prepaid ba
 
 Enable an @notifications.m8tes.ai inbox per agent with `email_inbox=True` on `client.agents.create(...)` or call `client.agents.enable_email_inbox(agent_id)` later.
 
-Need iMessage-triggered runs? Configure BlueBubbles on your account, then set `inbound_imessage_enabled=True` and `imessage_chat_guid="..."` on `client.agents.create(...)` or `client.agents.update(...)`. Use a dedicated 1:1 chat unless you intentionally want everyone in that thread to trigger the agent and receive its replies.
+iMessage-triggered runs are in private beta. A bridge is a dedicated iMessage number; email sales@m8tes.ai to get one.
 
 Inspect account request history with `client.audit_logs.list(...)`:
 
@@ -358,14 +358,6 @@ print(task.webhook_url)  # POST here to trigger (shown once)
 mate = client.agents.create(name="inbox bot", email_inbox=True)
 print(mate.email_address)  # forward emails here
 
-# iMessage — route one BlueBubbles chat to an agent
-messages_bot = client.agents.create(
-    name="messages bot",
-    inbound_imessage_enabled=True,
-    imessage_chat_guid="iMessage;-;+15551231234",
-)
-print(messages_bot.imessage_chat_guid)  # use a dedicated 1:1 chat unless group access is intended
-
 # on demand — run a saved task directly
 for event in client.tasks.run(task.id):
     print(event.type, event.raw)
@@ -481,7 +473,7 @@ CRUD accepts `user_id` for end-user isolation, while membership and invitation m
 | `client.tasks` | `create` `list` `get` `update` `delete` `run` `run_and_wait` `lessons` `delete_lesson` `clear_lessons` | Reusable task definitions (+ lesson curation) |
 | `client.tasks.triggers` | `create` `list` `delete` | Schedule, webhook, and email triggers |
 | `client.apps` | `list` `is_connected` `connect` `connect_oauth` `connect_api_key` `connect_complete` `provision` `release` `list_triggers` `disconnect` | Tool catalog and end-user app connections |
-| `client.bridges` | `create` `list` `get` `update` `rotate_secret` `delete` | Per-account BlueBubbles (iMessage) bridges |
+| `client.bridges` | `provision_blooio` `list` `get` `update` `test` `delete` | Dedicated iMessage numbers (private beta) |
 | `client.groups` | `create` `list` `get` `update` `delete` `members` `update_member` `remove_member` `invites` `invite` `cancel_invite` `preview_invite` `accept_invite` `share` | Recursive Teams and inherited viewer, runner, or editor access |
 | `client.memories` | `create` `list` `delete` | Per-user persistent memory |
 | `client.permissions` | `create` `list` `delete` | Pre-approve tools for end-users |
@@ -489,7 +481,6 @@ CRUD accepts `user_id` for end-user isolation, while membership and invitation m
 | `client.webhooks` | `create` `list` `get` `update` `delete` `list_deliveries` `verify_signature` | Webhook endpoints and delivery tracking |
 | `client.settings` | `get` `update` | Account configuration |
 | `client.billing` | `usage` `plans` `set_overage` | Run usage, plan catalog, and opt-in overage controls |
-| `client.value` | `create_use_case` `list_use_cases` `get_use_case` `update_use_case` `link_runs` `create_observation` `list_observations` `confirm_observation` `report` | Evidence-backed customer outcomes and ROI by inferred use case |
 | `client.model_connections` | `list` `authorize` `authorization_status` `complete_authorization` `cancel_authorization` `disconnect` | Account-level Claude, Codex, Grok, and Gemini plans |
 | `client.auth` | `get_usage` `resend_verify` | Account usage and verification helpers |
 
@@ -594,7 +585,7 @@ Omit the agent ID for a scoped quick-start run; V2 finds or creates the scoped a
 m8tes auth login                    # authenticate
 m8tes auth usage                    # account limits and current usage
 m8tes apps connect-api-key gemini KEY
-m8tes agent create --non-interactive --name "messages bot" --tools gmail --instructions "Help via iMessage" --enable-imessage --imessage-chat-guid "iMessage;-;+15551231234"
+m8tes agent create --non-interactive --name "messages bot" --tools gmail --instructions "Help via iMessage" --enable-imessage --imessage-chat-guid "+15551231234"
 m8tes run set-permission-mode 42 approval
 m8tes agent task ID "message"       # run a task
 m8tes agent chat ID                 # interactive chat

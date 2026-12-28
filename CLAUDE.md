@@ -51,16 +51,16 @@ m8tes --dev auth login  # CLI against the local API
 
 ## After every SDK change
 
-1. Add a fragment at `changelog.d/<slug>.<category>.md` saying what changed and why. Never edit
-   `## [Unreleased]` in `CHANGELOG.md`. See `changelog.d/README.md`.
+1. Add one line under `## [Unreleased]` in `CHANGELOG.md` saying what a caller can do now. The
+   release notes on PyPI and GitHub are made from it.
 2. Do not bump `pyproject.toml` in a product PR. The version and the dated changelog section land
    together in the release.
 
 ## Release Checklist
 
 - Bump the version in `pyproject.toml`.
-- From the repo root, fold `changelog.d/` into that version:
-  `python scripts/assemble_changelog.py --version X.Y.Z --changelog sdk/py/CHANGELOG.md --fragment-dir sdk/py/changelog.d --date YYYY-MM-DD`
+- In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and put an empty
+  `## [Unreleased]` above it.
 - `make check` clean and the integration suite green.
 - `m8tes --help` shows any new commands or flags.
 

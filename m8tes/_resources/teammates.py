@@ -201,6 +201,7 @@ class Agents:
         goals: str | None = None,
         metadata: dict | None = None,
         display_order: int | None = _UNSET,
+        look: str | None = _UNSET,
         group_id: int | None = _UNSET,
         visibility: Literal["personal", "organization"] | None = None,
         allowed_senders: _list[str] | None = None,
@@ -253,6 +254,9 @@ class Agents:
         # CLEARS the manual position back to creation order; omitting leaves it alone.
         if display_order is not _UNSET:
             body["display_order"] = display_order
+        # look=None sends JSON null: back to the look the agent was dealt.
+        if look is not _UNSET:
+            body["look"] = look
         if group_id is not _UNSET:
             body["group_id"] = group_id
         if visibility is not None:

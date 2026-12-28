@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from .._types import HomeBriefState, HomeBriefVersion, SyncPage
 from ._utils import _build_params
@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 
 class HomeBrief:
-    """client.home_brief: a headline and up to six tiles for the company, each team and each
-    mate, saved as versions.
+    """client.home_brief: a headline and tiles for the company, each team and each mate, saved
+    as versions.
 
     A write that fails validation raises ``ValidationError`` (HTTP 422) with the reasons and
     changes nothing: the previous version stays the Brief.
@@ -42,13 +42,22 @@ class HomeBrief:
         *,
         hidden: list[str] | None = None,
         pinned: list[str] | None = None,
+        order: list[str] | None = None,
+        sizes: dict[str, Literal["small", "medium", "large"]] | None = None,
         user_id: str | None = None,
     ) -> HomeBriefState:
-        """Hide or pin tiles. This is the owner's own view; mates cannot change it."""
+        """Hide, order or resize tiles. This is the owner's own view; mates cannot change it.
+
+        ``order`` and ``sizes`` left out keep what is saved. An empty value resets it.
+        """
         response = self._http.request(
             "PUT",
             "/home-brief/prefs",
-            json={"hidden": hidden or [], "pinned": pinned or []},
+            json={
+                "hidden": hidden or [],
+                "pinned": pinned or [],
+                **_build_params(order=order, sizes=sizes),
+            },
             params=_build_params(user_id=user_id),
         )
         return HomeBriefState.from_dict(response.json())

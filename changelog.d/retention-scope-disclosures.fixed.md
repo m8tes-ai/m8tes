@@ -1,1 +1,0 @@
-- `client.settings.update()` now explains that `metadata_only` keeps run metadata, starting instructions and configuration, and clears tool arguments for paused approvals when the run ends.

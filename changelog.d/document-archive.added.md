@@ -1,1 +1,0 @@
-- `documents.update(document_id, archived=True)` archives a document and `archived=False` restores it. An archived document leaves the prompt index and the 50-document cap but stays readable. `documents.list(..., include_archived=True)` lists them, and every document carries `archived_at`.
