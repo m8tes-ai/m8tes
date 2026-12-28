@@ -983,13 +983,17 @@ class Runs:
         archived: Literal["exclude", "only", "include"] | None = None,
         exclude_platform_runs: bool | None = None,
         include_end_user_runs: bool | None = None,
+        hide_seen: bool | None = None,
         fields: Literal["summary"] | None = None,
         limit: int = 20,
         starting_after: int | None = None,
         teammate_ids: _list[int] | None = None,
         exclude_teammate_ids: _list[int] | None = None,
     ) -> SyncPage[Run]:
-        """List runs. task_id pulls one task's run history (e.g. a scheduled or
+        """List runs. ``hide_seen=True`` leaves out the finished runs the app's Hide seen drops
+        (completed, not refused or cut off, not waiting on you, and already seen), on the server,
+        so a page of seen runs is not empty.
+        task_id pulls one task's run history (e.g. a scheduled or
         webhook-triggered task's results); user_id scopes to one end-user.
         sort: ``created`` (newest created first, the default), ``recent`` (newest
         first by when the run last did something) or ``priority``
@@ -1075,6 +1079,7 @@ class Runs:
             include_end_user_runs=(
                 None if include_end_user_runs is None else str(include_end_user_runs).lower()
             ),
+            hide_seen=None if hide_seen is None else str(hide_seen).lower(),
             fields=fields,
             limit=limit,
             starting_after=starting_after,
@@ -1102,6 +1107,7 @@ class Runs:
                 archived=archived,
                 exclude_platform_runs=exclude_platform_runs,
                 include_end_user_runs=include_end_user_runs,
+                hide_seen=hide_seen,
                 fields=fields,
                 limit=limit,
                 teammate_ids=teammate_ids,

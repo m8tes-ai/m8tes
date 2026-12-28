@@ -1405,6 +1405,13 @@ class TestRuns:
         assert len(result.data) == 2
 
     @responses.activate
+    def test_list_hide_seen_rides_the_wire(self, http):
+        """Hide seen is sent as a lowercase boolean, so the server leaves seen runs out of the page."""
+        responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
+        Runs(http).list(hide_seen=True)
+        assert responses.calls[0].request.params.get("hide_seen") == "true"
+
+    @responses.activate
     def test_list_exclude_platform_runs(self, http):
         responses.add(responses.GET, f"{BASE}/runs/", json={"data": [], "has_more": False})
         Runs(http).list(exclude_platform_runs=True)
