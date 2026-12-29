@@ -1166,7 +1166,9 @@ class Trigger:
     timezone: str = "UTC"
     next_run: str | None = None
     #: Schedules only. Why the SYSTEM stopped this schedule: ``funding_required`` (no usable
-    #: plan or paid balance), ``model_connection_required`` (no model provider connected)
+    #: plan or paid balance), ``model_connection_required`` (no model provider connected),
+    #: ``email_verification_required`` (the account's email is not verified),
+    #: ``run_limit_reached`` (this month's run limit is used up)
     #: or ``inactive_account`` (a free account nobody used for 30 days; it restarts by
     #: itself once somebody does). None while it runs and when a person paused it.
     pause_reason: str | None = None
