@@ -122,12 +122,14 @@ class TestSubscriptionBilling:
                 "period_end": "2026-09-18T00:00:00Z",
                 "subscription_status": None,
                 "subscription_billing_period": "annual",
+                "plan_source": "app_store",
             },
         )
 
         usage = billing.activate_free()
         assert usage.plan == "free"
         assert usage.subscription_billing_period == "annual"
+        assert usage.plan_source == "app_store"
 
 
 class TestUsageTimeseries:

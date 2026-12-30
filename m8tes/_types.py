@@ -2799,6 +2799,8 @@ class Usage:
     subscription_status: str | None
     # Current paid subscription cadence, when known.
     subscription_billing_period: str | None = None
+    # Where the plan is held: "stripe", "app_store" (bought in the iPhone app) or "gift".
+    plan_source: str | None = None
     # Whether this account may currently activate the BYO-model Hobby plan.
     free_path_available: bool = False
     # Opt-in usage overage — meter your own spend against the per-account cap.
@@ -2827,6 +2829,7 @@ class Usage:
             period_end=data["period_end"],
             subscription_status=data.get("subscription_status"),
             subscription_billing_period=data.get("subscription_billing_period"),
+            plan_source=data.get("plan_source"),
             free_path_available=bool(data.get("free_path_available", False)),
             overage_enabled=data.get("overage_enabled", False),
             overage_used_cents=data.get("overage_used_cents", 0),

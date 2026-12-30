@@ -26,6 +26,9 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `Usage.plan_source`: where the plan is held (`"stripe"`, `"app_store"` or `"gift"`). A plan
+  bought in the iPhone app is changed there, so `client.billing.checkout()` and `portal()` raise
+  a conflict with the code `PLAN_MANAGED_IN_APP_STORE`.
 - `Balance.starter_credit_expires_at`: when a free starter credit expires. Credit you buy expires 12 months after your last paid top-up.
 - `Teammate.look` and `agents.update(id, look=...)`: the agent's face, saved on the agent so everyone sees the same one. `look=None` goes back to the one it was dealt.
 - **`client.home_brief.set_prefs` takes `order` and `sizes`.** Set the order of your Home Brief tiles and give each one `small`, `medium` or `large`. Leave them out to keep what is saved.
