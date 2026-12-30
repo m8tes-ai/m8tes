@@ -2941,7 +2941,8 @@ class Balance:
     # Promotional grant actually credited on this wallet (ledger), in cents — 0 if none.
     # 0 for new accounts. Older API accounts can still hold a promotional grant.
     starter_credit_cents: int = 0
-    # When what is left of it expires (ISO 8601). None when nothing will: bought credit never does.
+    # When what is left of it expires (ISO 8601). None when none will. Bought credit lasts 12
+    # months from the last paid top-up.
     starter_credit_expires_at: str | None = None
     has_paid_topup: bool = False
     # This account's top-up limits, in cents. The maximum depends on the plan.
