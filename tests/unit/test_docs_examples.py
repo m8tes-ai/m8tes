@@ -336,3 +336,14 @@ def test_reddit_outreach_example_uses_reddit_and_sheets(monkeypatch: pytest.Monk
     create_call = recorder.find("teammates.create")[0]
     assert create_call["tools"] == ["reddit", "google-sheets"]
     assert recorder.find("runs.create_and_wait")
+
+
+def test_offline_example_runs_the_real_client_with_no_account(capsys: pytest.CaptureFixture[str]):
+    """examples/offline.py is the one example a stranger runs with no account: it must run
+    against the real client (not a fake module) and print the canned reply and the request."""
+    runpy.run_path(str(EXAMPLES_DIR / "offline.py"), run_name="__main__")
+
+    out = capsys.readouterr().out
+    assert "Hi Sam, I am sorry to see you go." in out
+    assert "'user_id': 'hello_world'" in out
+    assert "'stream': True" in out

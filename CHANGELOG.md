@@ -4,6 +4,12 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ## [Unreleased]
 
+## [4.51.0] - 2026-12-30
+
+### Added
+
+- `examples/offline.py` runs `client.runs.stream_text()` against a canned reply with no account, no network and no spend, so you can see the call work before you sign up.
+
 ### Changed
 
 - **A run started with an API key is paid from the prepaid balance**, also without a `user_id`, and
