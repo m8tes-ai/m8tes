@@ -78,6 +78,9 @@ class Account:
         mailbox rather than of the password, and so must assume an attacker is present.
         Use this whenever the current password is known; it is the non-destructive path.
 
+        Session-authenticated only: an `m8_` key gets a 403, so a leaked key cannot use up the
+        sign-in attempts and lock the owner out.
+
         Raises on a wrong `current_password` (401), and the attempt counts toward the same
         brute-force lockout as signing in.
         """

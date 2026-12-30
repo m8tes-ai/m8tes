@@ -14,6 +14,9 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 - `human_in_the_loop` is on in every mode when omitted. An autonomous run whose question nobody
   answers goes on after about 10 minutes. Pass `False` to stop it asking.
 
+- `client.account.change_password()` needs a session token. An `m8_` API key gets a 403, so a
+  leaked key cannot use up the sign-in attempts and lock the owner out.
+
 ### Removed
 
 - **iMessage has one connection type: a dedicated number.** `client.bridges.create`, `provision`, `regenerate_link_code`, `list_handles`, `remove_handle` and `rotate_secret` are removed, with `HandleLink`, the `server_url`, `password` and `owner_handle` arguments of `update`, and the `Bridge` fields only those connections used. Use `client.bridges.provision_blooio(number)`. A bridge of a removed type can still be listed, renamed, disabled and deleted.
