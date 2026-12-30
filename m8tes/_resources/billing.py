@@ -8,7 +8,7 @@ token balance and add credit via a Stripe Checkout top-up.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from .._http import seg
 from .._types import (
@@ -60,8 +60,8 @@ class Billing:
         into "unknown"). Cost mirrors `usage().cost_used` semantics, so the
         series always reconciles with period totals.
 
-        Pass `surface="api"` for end-user-scoped (embedding) work only, or
-        `surface="platform"` for first-party work. This filters on the surface a
+        Pass `surface="api"` for work started with an API key or for an end user, or
+        `surface="platform"` for work started from a sign-in. This filters on the surface a
         run was CREATED on, not the meter it settled on. Pass
         `settled_meter="wallet"` for runs that actually hit the prepaid ledger
         (what the API billing page charts). Omit either for every value of that
@@ -198,20 +198,27 @@ class Billing:
         resp = self._http.request("POST", "/billing/activate-free")
         return Usage.from_dict(resp.json())
 
-    def set_overage(self, *, enabled: bool, monthly_cap_cents: int) -> Usage:
+    def set_overage(
+        self,
+        *,
+        enabled: bool,
+        monthly_cap_cents: int,
+        pay_from: Literal["invoice", "balance"] | None = None,
+    ) -> Usage:
         """Opt in/out of usage overage and set the monthly spend cap (cents).
 
-        Available only when the catalog plan has ``overage_available=True``, and only with
-        a default card on the subscription (402 ``NO_SAVED_PAYMENT_METHOD`` otherwise).
+        Available only when the catalog plan has ``overage_available=True``. Individual and
+        Teams need a default card on the subscription (402 ``NO_SAVED_PAYMENT_METHOD``
+        otherwise). Hobby pays each extra run from the prepaid balance: agree to that with
+        ``pay_from="balance"`` (402 ``TOKEN_BALANCE_DEPLETED`` without enough bought credit).
         Off by default. Once enabled, runs beyond your plan's included allotment
         bill at the per-run overage rate until the cap is hit. Returns the refreshed
         usage so you can confirm the new state in one call.
         """
-        resp = self._http.request(
-            "PATCH",
-            "/billing/overage",
-            json={"enabled": enabled, "monthly_cap_cents": monthly_cap_cents},
-        )
+        body: dict[str, object] = {"enabled": enabled, "monthly_cap_cents": monthly_cap_cents}
+        if pay_from is not None:
+            body["pay_from"] = pay_from
+        resp = self._http.request("PATCH", "/billing/overage", json=body)
         return Usage.from_dict(resp.json())
 
     def balance(self) -> Balance:

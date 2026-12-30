@@ -6,6 +6,11 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Changed
 
+- **A run started with an API key is paid from the prepaid balance**, also without a `user_id`, and
+  reports `billing_surface == "api"`. Before, such a run used the plan. Your own runs on a connected
+  model subscription still take one run of the plan and nothing from the balance.
+- `client.billing.set_overage(..., pay_from="balance")` works on Hobby: extra runs are paid from
+  credit you bought, one `extra_task` ledger row each.
 - `human_in_the_loop` is on in every mode when omitted. An autonomous run whose question nobody
   answers goes on after about 10 minutes. Pass `False` to stop it asking.
 
@@ -21,6 +26,7 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `Balance.starter_credit_expires_at`: when a free starter credit expires. Credit you buy never does.
 - `Teammate.look` and `agents.update(id, look=...)`: the agent's face, saved on the agent so everyone sees the same one. `look=None` goes back to the one it was dealt.
 - **`client.home_brief.set_prefs` takes `order` and `sizes`.** Set the order of your Home Brief tiles and give each one `small`, `medium` or `large`. Leave them out to keep what is saved.
 - `runs.list(teammate_ids=[...], exclude_teammate_ids=[...])`: the runs of several mates, or every

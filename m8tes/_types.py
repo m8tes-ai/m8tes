@@ -900,14 +900,12 @@ class Run:
     # turn; task retry covers the full run. None means "not computed", not "safe".
     recovery_repeats_actions: bool | None = None
     last_viewed_at: str | None = None
-    # Which meter the run settles on: "api" (prepaid balance — end-user-scoped /
-    # embedding work) or "platform" (subscription plan — first-party work, INCLUDING
-    # the account's own API-key calls). Stamped at creation.
+    # Which meter the run settles on: "api" (prepaid balance: started with an API key,
+    # or for an end user) or "platform" (subscription plan: started from a sign-in).
+    # Stamped at creation.
     billing_surface: str = "platform"
     # Where the run came in: "api", "app", "cli", "email", "slack", "imessage",
-    # "webhook". Attribution only, never billing — a first-party API-key call is
-    # channel "api" but billing_surface "platform", so the two answer different
-    # questions and filtering a developer view on surface alone hides your own traffic.
+    # "webhook". Attribution only, never billing: `billing_surface` says which balance pays.
     channel: str | None = None
     # Short board/list card excerpt of the closing message (HEADLINE preferred,
     # else marker-stripped latest prose). Null when there is nothing scannable —
@@ -2943,6 +2941,8 @@ class Balance:
     # Promotional grant actually credited on this wallet (ledger), in cents — 0 if none.
     # 0 for new accounts. Older API accounts can still hold a promotional grant.
     starter_credit_cents: int = 0
+    # When what is left of it expires (ISO 8601). None when nothing will: bought credit never does.
+    starter_credit_expires_at: str | None = None
     has_paid_topup: bool = False
     # This account's top-up limits, in cents. The maximum depends on the plan.
     min_topup_cents: int | None = None
@@ -2962,6 +2962,7 @@ class Balance:
             auto_reload_threshold_cents=data.get("auto_reload_threshold_cents"),
             auto_reload_amount_cents=data.get("auto_reload_amount_cents"),
             starter_credit_cents=data.get("starter_credit_cents", 0),
+            starter_credit_expires_at=data.get("starter_credit_expires_at"),
             has_paid_topup=data.get("has_paid_topup", False),
             min_topup_cents=data.get("min_topup_cents"),
             max_topup_cents=data.get("max_topup_cents"),
