@@ -35,6 +35,8 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `max_cost_usd=` on `runs.create()`, `runs.create_and_wait()`, `runs.stream_text()`, `tasks.run()` and `tasks.run_and_wait()`: one dollar limit for the whole run, follow-ups and resumes included. A run that reaches it stops with `error_code` `run_cost_limit_reached` and keeps its work.
+- `Balance.starter_credit_expires_at`: when a free starter credit expires. Credit you buy never does.
 - `Usage.plan_source`: where the plan is held (`"stripe"`, `"app_store"` or `"gift"`). A plan
   bought in the iPhone app is changed there, so `client.billing.checkout()` and `portal()` raise
   a conflict with the code `PLAN_MANAGED_IN_APP_STORE`.

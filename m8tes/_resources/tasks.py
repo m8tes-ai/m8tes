@@ -371,6 +371,7 @@ class Tasks:
         model: str | None = None,
         effort: str | None = None,
         max_turns: int | None = None,
+        max_cost_usd: float | None = None,
         idempotency_key: str | None = None,
     ) -> RunStream | Run:
         """Execute a saved task, creating a new run.
@@ -388,6 +389,9 @@ class Tasks:
 
         If the saved task is already scoped to an end user, omitting user_id
         inherits that scope. Passing a different user_id is rejected.
+
+        ``max_cost_usd=`` stops this run once it has cost that much, exactly as in
+        ``runs.create()``.
 
         Every call sends an ``Idempotency-Key`` (minted per call unless you pass
         ``idempotency_key=``), so a request that times out can be re-sent without
@@ -417,6 +421,8 @@ class Tasks:
             body["effort"] = effort
         if max_turns is not None:
             body["max_turns"] = max_turns
+        if max_cost_usd is not None:
+            body["max_cost_usd"] = max_cost_usd
 
         headers = idempotency_headers(idempotency_key)
         if stream:
@@ -445,6 +451,7 @@ class Tasks:
         model: str | None = None,
         effort: str | None = None,
         max_turns: int | None = None,
+        max_cost_usd: float | None = None,
         on_approval: Callable[[PermissionRequest], str] | None = None,
         on_question: Callable[[PermissionRequest], dict[str, str]] | None = None,
         poll_interval: float = 2.0,
@@ -468,6 +475,7 @@ class Tasks:
             model=model,
             effort=effort,
             max_turns=max_turns,
+            max_cost_usd=max_cost_usd,
         )
         finished = cast(Run, run)
         # Prefer the API-stamped owner (same rule as runs.create_and_wait).

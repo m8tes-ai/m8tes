@@ -242,6 +242,7 @@ class Runs:
         email_notifications: bool = False,
         output_schema: dict | None = None,
         max_turns: int | None = None,
+        max_cost_usd: float | None = None,
         skill: str | None = None,
         files: _list | None = None,
         raise_on_error: bool = False,
@@ -279,6 +280,13 @@ class Runs:
         flight (an approval resume, an interrupted-run re-drive, or a provider/credits
         fallback Continue) inherits the remaining turns rather than a fresh allotment;
         a new message you send re-arms the cap.
+
+        Pass max_cost_usd= to stop the run once it has cost that much (0.01-1000, measured
+        like run.usage.cost_usd). It covers the whole run: every message, approval resume and
+        restart. It is checked after each model reply, so the reply in flight can end slightly
+        over it. The run then stops with status "cancelled", failure_kind "limit" and
+        error_code "run_cost_limit_reached"; its messages and files are kept, and a reply to
+        it raises a 409. Start a new run to carry on.
 
         Pass email_notifications=True on a run of your own (no user_id) to have its result
         sent to you when nobody has viewed it (``runs.mark_viewed``) 5 minutes after it
@@ -331,6 +339,8 @@ class Runs:
             body["output_schema"] = output_schema
         if max_turns is not None:
             body["max_turns"] = max_turns
+        if max_cost_usd is not None:
+            body["max_cost_usd"] = max_cost_usd
         if skill is not None:
             body["skill"] = skill
 
@@ -762,6 +772,7 @@ class Runs:
         email_notifications: bool = False,
         output_schema: dict | None = None,
         max_turns: int | None = None,
+        max_cost_usd: float | None = None,
         skill: str | None = None,
         files: _list | None = None,
         idempotency_key: str | None = None,
@@ -812,6 +823,7 @@ class Runs:
                 email_notifications=email_notifications,
                 output_schema=output_schema,
                 max_turns=max_turns,
+                max_cost_usd=max_cost_usd,
                 skill=skill,
                 files=files,
                 idempotency_key=idempotency_key,
@@ -908,6 +920,7 @@ class Runs:
         model: str | None = None,
         effort: str | None = None,
         max_turns: int | None = None,
+        max_cost_usd: float | None = None,
         raise_on_error: bool = False,
     ) -> Generator[str, None, None]:
         """Create a streaming run and yield only text delta strings.
@@ -955,6 +968,7 @@ class Runs:
             model=model,
             effort=effort,
             max_turns=max_turns,
+            max_cost_usd=max_cost_usd,
             raise_on_error=raise_on_error,
         )
         run_stream = cast(RunStream, stream)
