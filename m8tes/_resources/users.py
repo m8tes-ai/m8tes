@@ -1,8 +1,8 @@
-"""Users resource — CRUD for end-user profiles."""
+"""Users resource — end-user profiles, and their data: export and erase."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from .._http import seg
 from .._types import EndUser, EndUserUsage, SyncPage
@@ -139,5 +139,30 @@ class Users:
         resp = self._http.request("PATCH", f"/users/{seg(user_id)}", json=body)
         return EndUser.from_dict(resp.json())
 
+    def export(self, user_id: str) -> dict[str, Any]:
+        """Everything stored about one end-user (GDPR/CCPA right to access).
+
+        Their profile, agents, tasks, runs, messages, documents, memories and connections,
+        with an ``about`` block. Our stored keys and your own saved instructions are
+        left out. Keys recognised inside text are masked, but a message can still contain
+        something private, so store the file safely.
+        """
+        resp = self._http.request("GET", f"/users/{seg(user_id)}/export")
+        return cast("dict[str, Any]", resp.json())
+
+    def erase(self, user_id: str) -> None:
+        """Erase an end-user and everything stored about them. Permanent: export first.
+
+        Their active runs are stopped first; while one is still stopping this raises
+        ``ConflictError`` with code ``END_USER_RUNS_STOPPING``, and a retry finishes it.
+        Each run stays as an empty record, so what you were charged does not change.
+        Safe to repeat: an id with nothing stored succeeds too.
+        """
+        self._http.request("POST", f"/users/{seg(user_id)}/erase")
+
     def delete(self, user_id: str) -> None:
+        """Delete an end-user's profile only. Their runs, agents and memories stay.
+
+        To remove everything stored about them, use :meth:`erase`.
+        """
         self._http.request("DELETE", f"/users/{seg(user_id)}")

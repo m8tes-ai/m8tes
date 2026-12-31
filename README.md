@@ -477,7 +477,7 @@ CRUD accepts `user_id` for end-user isolation, while membership and invitation m
 | `client.groups` | `create` `list` `get` `update` `delete` `members` `update_member` `remove_member` `invites` `invite` `cancel_invite` `preview_invite` `accept_invite` `share` | Recursive Teams and inherited viewer, runner, or editor access |
 | `client.memories` | `create` `list` `delete` | Per-user persistent memory |
 | `client.permissions` | `create` `list` `delete` | Pre-approve tools for end-users |
-| `client.users` | `create` `list` `get` `update` `delete` | End-user profile management |
+| `client.users` | `create` `list` `get` `update` `delete` `export` `erase` | End-user profiles, and exporting or erasing their data |
 | `client.webhooks` | `create` `list` `get` `update` `delete` `list_deliveries` `verify_signature` | Webhook endpoints and delivery tracking |
 | `client.settings` | `get` `update` | Account configuration |
 | `client.billing` | `usage` `plans` `set_overage` | Run usage, plan catalog, and opt-in overage controls |

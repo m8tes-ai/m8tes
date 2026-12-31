@@ -809,6 +809,10 @@ class Run:
     updated_at: str | None
     permission_mode: str | None = None
     email_address: str | None = None
+    # The last message a person sent on this run through the API, for a chat restored after a
+    # refresh. Only on `runs.get()`. None when nobody has written yet: a saved task's
+    # instructions, a webhook or another agent's words are never returned here.
+    last_message: str | None = None
     # The task this run executed (every run belongs to exactly one task; ad-hoc runs
     # get an auto-created one). Pull a task's run history: client.runs.list(task_id=...)
     task_id: int | None = None
@@ -952,6 +956,7 @@ class Run:
             teammate_id=data.get("teammate_id"),
             status=data.get("status", "running"),
             output=data.get("output"),
+            last_message=data.get("last_message"),
             error=data.get("error"),
             user_id=data.get("user_id"),
             metadata=data.get("metadata"),
@@ -2402,6 +2407,9 @@ class PermissionRequest:
     # `subject`, the exact `text` (redacted, cut at 4,000 characters), `truncated`, `more`
     # further sends in the same batch, `dm`, and a composed `heading` line.
     outbound: dict[str, object] | None = None
+    # True when this acts through the account owner's own connections, so an end user in an
+    # embedded chat cannot allow it (`runs.approve(..., decided_by="end_user")` answers 403).
+    needs_account_owner: bool = False
 
     @classmethod
     def from_dict(cls, data: dict) -> PermissionRequest:
@@ -2434,6 +2442,7 @@ class PermissionRequest:
             remembered=data.get("remembered"),
             script=data.get("script"),
             outbound=data.get("outbound"),
+            needs_account_owner=data.get("needs_account_owner", False),
         )
 
     @property

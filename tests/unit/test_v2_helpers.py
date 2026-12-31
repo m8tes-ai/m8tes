@@ -410,6 +410,19 @@ class TestRunsWait:
         assert "reason" not in json.loads(responses.calls[1].request.body)
 
     @responses.activate
+    def test_a_decision_says_when_the_end_user_made_it(self, http):
+        gate = {**PERMISSION_TOOL, "needs_account_owner": True}
+        responses.add(responses.POST, f"{BASE}/runs/1/approve", json=gate)
+        responses.add(responses.POST, f"{BASE}/runs/1/answer", json={"status": "ok"})
+        runs = Runs(http)
+        assert runs.approve(1, request_id="req_1", decided_by="end_user").needs_account_owner
+        runs.answer(1, answers={"Which?": "A"}, decided_by="end_user")
+        runs.approve(1, request_id="req_1")
+        runs.answer(1, answers={"Which?": "A"})
+        sent = [json.loads(call.request.body).get("decided_by") for call in responses.calls]
+        assert sent == ["end_user", "end_user", None, None]
+
+    @responses.activate
     def test_approve_surfaces_resumed_false(self, http):
         """'allowed' is not 'running again' — the SDK must carry the resume signal."""
         responses.add(

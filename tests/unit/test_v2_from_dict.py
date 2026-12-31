@@ -20,6 +20,11 @@ from m8tes._types import (
 )
 
 
+def test_a_run_carries_the_last_message_a_person_sent():
+    run = {"id": 1, "teammate_id": 2, "status": "failed", "last_message": "summarize my tickets"}
+    assert Run.from_dict(run).last_message == "summarize my tickets"
+
+
 class TestTeammateFromDict:
     def test_minimal(self):
         """Minimal dict with only required fields."""

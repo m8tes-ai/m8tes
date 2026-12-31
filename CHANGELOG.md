@@ -35,6 +35,10 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `users.erase(user_id)`: erase everything stored about one end user: profile, agents, messages, files, documents, memories and connected apps. Permanent, so export first. Their runs stay as empty records so your bill does not change. `users.delete()` is unchanged: it removes the profile only.
+- `users.export(user_id)`: everything stored about one end user. `account.export()` now holds the messages too.
+- `Run.last_message` on `runs.get()`: the last message a person sent on the run through the API. `None` for a saved task's instructions, a webhook or another agent.
+- `runs.approve(..., decided_by="end_user")` and `runs.answer(..., decided_by="end_user")` for a decision your end user made. They cannot allow a call on your account's own connections (`PermissionRequest.needs_account_owner`): that raises `PermissionDeniedError` with code `account_owner_approval_required`, and the run keeps waiting for you.
 - `max_cost_usd=` on `runs.create()`, `runs.create_and_wait()`, `runs.stream_text()`, `tasks.run()` and `tasks.run_and_wait()`: one dollar limit for the whole run, follow-ups and resumes included. A run that reaches it stops with `error_code` `run_cost_limit_reached` and keeps its work.
 - `Balance.starter_credit_expires_at`: when a free starter credit expires. Credit you buy never does.
 - `Usage.plan_source`: where the plan is held (`"stripe"`, `"app_store"` or `"gift"`). A plan

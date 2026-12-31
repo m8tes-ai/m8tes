@@ -1533,6 +1533,7 @@ class Runs:
         *,
         answers: dict[str, str],
         request_id: str | None = None,
+        decided_by: Literal["account_owner", "end_user"] = "account_owner",
     ) -> dict[str, Any]:
         """Submit an answer to an agent's AskUserQuestion.
 
@@ -1540,6 +1541,8 @@ class Runs:
         The answers dict maps question text (q["question"]) to the selected option label.
         Pass ``request_id`` when multiple questions are pending so the answer targets
         the right gate; omit to answer the first unanswered ask.
+        Pass ``decided_by="end_user"`` when the person chatting in your product answered:
+        see :meth:`approve`. It matters only for approving a plan.
 
         Returns {"status": "ok", "resumed": bool}. When resumed is True, the run
         has been queued to continue from the point it paused.
@@ -1550,6 +1553,8 @@ class Runs:
         body: dict[str, Any] = {"answers": answers}
         if request_id is not None:
             body["request_id"] = request_id
+        if decided_by != "account_owner":
+            body["decided_by"] = decided_by
         resp = self._http.request("POST", f"/runs/{seg(run_id)}/answer", json=body)
         result: dict[str, Any] = resp.json()
         return result
@@ -1562,6 +1567,7 @@ class Runs:
         decision: str = "allow",
         remember: bool = False,
         reason: str | None = None,
+        decided_by: Literal["account_owner", "end_user"] = "account_owner",
     ) -> PermissionRequest:
         """Approve or deny a pending tool permission request.
 
@@ -1584,6 +1590,11 @@ class Runs:
         ``reason`` is optional steering in your own words, mainly with
         ``decision="deny"`` — e.g. ``"use the staging board instead"``. The agent
         reads it and adapts rather than silently skipping the action.
+
+        Pass ``decided_by="end_user"`` when the person chatting in your product pressed the
+        button. They cannot allow a call that uses your account's own connections
+        (``PermissionRequest.needs_account_owner``): that raises ``PermissionDeniedError`` with
+        code ``account_owner_approval_required``, and the run keeps waiting for you.
         """
         body: dict[str, object] = {
             "request_id": request_id,
@@ -1592,6 +1603,8 @@ class Runs:
         }
         if reason is not None:
             body["reason"] = reason
+        if decided_by != "account_owner":
+            body["decided_by"] = decided_by
         resp = self._http.request("POST", f"/runs/{seg(run_id)}/approve", json=body)
         return PermissionRequest.from_dict(resp.json())
 

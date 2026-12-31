@@ -263,3 +263,23 @@ def test_usage_pagination_preserves_filter_and_cursor():
     # Page 2 carries the cursor AND keeps the end-user filter.
     assert responses.calls[1].request.params["starting_after"] == "7"
     assert responses.calls[1].request.params["user_id"] == "cust_a"
+
+
+@responses.activate
+def test_erase_user():
+    responses.add(responses.POST, f"{BASE}/users/cust_123/erase", status=204)
+
+    Users(_http()).erase("cust_123")
+
+    assert [c.request.method for c in responses.calls] == ["POST"]
+
+
+@responses.activate
+def test_export_user():
+    responses.add(
+        responses.GET,
+        f"{BASE}/users/cust_123/export",
+        json={"user": {"user_id": "cust_123"}, "messages": []},
+    )
+
+    assert Users(_http()).export("cust_123")["user"] == {"user_id": "cust_123"}

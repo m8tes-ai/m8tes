@@ -27,8 +27,11 @@ class Account:
     def export(self) -> dict[str, Any]:
         """Export all of the current account's data (GDPR/CCPA right to access).
 
-        Returns a JSON document of the account's agents, tasks, runs, documents,
-        memories, and integration metadata. Secrets are never included.
+        Returns a JSON document of the account's agents, tasks, runs, messages,
+        documents, memories, and integration metadata, with an ``about`` block. Our
+        stored keys are never included. Keys recognised inside text are masked, but a message
+        can still contain something private, so store the file safely. For one
+        end-user use ``client.users.export()``.
         """
         resp = self._http.request("GET", "/account/export")
         return cast("dict[str, Any]", resp.json())
