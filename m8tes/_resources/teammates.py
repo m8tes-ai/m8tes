@@ -49,6 +49,7 @@ class Agents:
         enable_task_setup_tools: bool | None = None,
         enable_feedback: bool | None = None,
         enable_self_improvement: bool | None = None,
+        wipe_workspace_on_finish: bool | None = None,
         prompt_profile: str | None = None,
         disabled_builtin_tools: list[str] | None = None,
         user_id: str | None = None,
@@ -103,6 +104,8 @@ class Agents:
             body["enable_feedback"] = enable_feedback
         if enable_self_improvement is not None:
             body["enable_self_improvement"] = enable_self_improvement
+        if wipe_workspace_on_finish is not None:
+            body["wipe_workspace_on_finish"] = wipe_workspace_on_finish
         if prompt_profile is not None:
             body["prompt_profile"] = prompt_profile
         if disabled_builtin_tools is not None:
@@ -221,6 +224,7 @@ class Agents:
         enable_task_setup_tools: bool | None = _UNSET,
         enable_feedback: bool | None = _UNSET,
         enable_self_improvement: bool | None = _UNSET,
+        wipe_workspace_on_finish: bool | None = None,
         prompt_profile: str | None = _UNSET,
         disabled_builtin_tools: _list[str] | None = _UNSET,
     ) -> Teammate:
@@ -296,6 +300,8 @@ class Agents:
             body["enable_feedback"] = enable_feedback
         if enable_self_improvement is not _UNSET:
             body["enable_self_improvement"] = enable_self_improvement
+        if wipe_workspace_on_finish is not None:
+            body["wipe_workspace_on_finish"] = wipe_workspace_on_finish
         if prompt_profile is not _UNSET:
             body["prompt_profile"] = prompt_profile
         if disabled_builtin_tools is not _UNSET:

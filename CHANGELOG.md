@@ -4,6 +4,10 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `client.agents.create(..., wipe_workspace_on_finish=True)` and `client.agents.update(id, wipe_workspace_on_finish=...)`: the agent's sandbox is deleted as soon as a run stops, so files it wrote do not outlive the run. A follow-up reply starts on a fresh disk. Default off.
+
 ## [4.51.0] - 2026-12-30
 
 ### Added

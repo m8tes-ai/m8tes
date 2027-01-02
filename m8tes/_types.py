@@ -414,6 +414,9 @@ class Teammate:
     enable_feedback: bool | None = None
     # When True, the agent runs a weekly review-and-improve task over its own runs.
     enable_self_improvement: bool | None = None
+    # When True, the agent's sandbox is deleted as soon as a run stops: files it wrote do not
+    # outlive the run, and a follow-up reply starts on a fresh disk.
+    wipe_workspace_on_finish: bool = False
     # "platform" (default) or "bare". "bare" is the embedding profile: the agent never
     # names m8tes, never calls itself a Mate, is never told our billing model, and cannot
     # load m8tes' own Agent Skills. Capabilities and safety rules are unchanged.
@@ -477,6 +480,7 @@ class Teammate:
             enable_task_setup_tools=data.get("enable_task_setup_tools"),
             enable_feedback=data.get("enable_feedback"),
             enable_self_improvement=data.get("enable_self_improvement"),
+            wipe_workspace_on_finish=bool(data.get("wipe_workspace_on_finish", False)),
             # Older servers omit it entirely; absent means the platform prompt.
             prompt_profile=data.get("prompt_profile") or "platform",
             disabled_builtin_tools=data.get("disabled_builtin_tools") or [],
