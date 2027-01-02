@@ -39,6 +39,7 @@ class Settings:
         preferred_approval_channel: str | None = None,
         result_notify_channel: str | None = None,
         default_effort: str | None = _UNSET,
+        auto_delete_after_days: int | None = _UNSET,
         contact_email: str | None = None,
         contact_slack: str | None = None,
         quiet_weekends: bool | None = None,
@@ -74,6 +75,11 @@ class Settings:
         runs at its own highest depth. It applies to runs in your own account only: runs for
         your end-users (``user_id``) keep the platform default. Pass ``None`` to return to
         the platform default, or omit it to leave it unchanged.
+        ``auto_delete_after_days`` (1 to 3650) erases what a finished run stored once it has
+        been idle that many days: messages, tool inputs and results, files, reports, approval
+        inputs, the starting instruction and the workspace. The run keeps its ids, times,
+        tokens and cost. Memories, documents and learned context stay. Pass ``None`` to keep
+        runs until you delete them (the default), or omit it to leave it unchanged.
         ``contact_email`` and ``contact_slack`` set what your mates may send you there, and the
         platform enforces it on every send: ``all`` (asks, reports you expect and urgent
         news), ``needs_you`` (only when you must act, or urgent) or ``off``. Sign-in, billing
@@ -108,6 +114,8 @@ class Settings:
             body["result_notify_channel"] = result_notify_channel
         if default_effort is not _UNSET:
             body["default_effort"] = default_effort
+        if auto_delete_after_days is not _UNSET:
+            body["auto_delete_after_days"] = auto_delete_after_days
         if contact_email is not None:
             body["contact_email"] = contact_email
         if contact_slack is not None:

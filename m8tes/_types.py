@@ -2654,6 +2654,8 @@ class AccountSettings:
     result_notify_channel: str | None = None
     # How hard new runs think when nothing else names a depth. None = the platform default.
     default_effort: str | None = None
+    # Days a finished run may sit idle before what it stored is erased. None = keep it.
+    auto_delete_after_days: int | None = None
     # What mates may send you outside the app: "all", "needs_you" or "off".
     contact_email: str = "all"
     contact_slack: str = "all"
@@ -2678,6 +2680,7 @@ class AccountSettings:
             preferred_approval_channel=data.get("preferred_approval_channel"),
             result_notify_channel=data.get("result_notify_channel"),
             default_effort=data.get("default_effort"),
+            auto_delete_after_days=data.get("auto_delete_after_days"),
             contact_email=data.get("contact_email", "all"),
             contact_slack=data.get("contact_slack", "all"),
             quiet_weekends=data.get("quiet_weekends", False),

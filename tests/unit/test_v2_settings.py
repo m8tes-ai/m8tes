@@ -234,6 +234,26 @@ def test_default_effort_is_sent_and_none_clears_it():
 
 
 @responses.activate
+def test_auto_delete_after_days_is_sent_and_none_turns_it_off():
+    responses.add(responses.PATCH, f"{BASE}/settings/", json={"auto_delete_after_days": 30})
+    settings = Settings(_http()).update(auto_delete_after_days=30)
+    assert json.loads(responses.calls[0].request.body) == {"auto_delete_after_days": 30}
+    assert settings.auto_delete_after_days == 30
+
+    responses.add(responses.PATCH, f"{BASE}/settings/", json={"auto_delete_after_days": None})
+    cleared = Settings(_http()).update(auto_delete_after_days=None)
+    assert json.loads(responses.calls[1].request.body) == {"auto_delete_after_days": None}
+    assert cleared.auto_delete_after_days is None
+
+
+@responses.activate
+def test_auto_delete_after_days_is_left_out_when_not_given():
+    responses.add(responses.PATCH, f"{BASE}/settings/", json={})
+    Settings(_http()).update(retention_mode="standard")
+    assert "auto_delete_after_days" not in json.loads(responses.calls[0].request.body)
+
+
+@responses.activate
 def test_default_effort_is_left_out_when_not_given():
     responses.add(responses.PATCH, f"{BASE}/settings/", json={})
     Settings(_http()).update(retention_mode="standard")

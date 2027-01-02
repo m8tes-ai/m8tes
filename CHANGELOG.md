@@ -6,6 +6,7 @@ All notable changes to the m8tes Python SDK will be documented in this file.
 
 ### Added
 
+- `client.settings.update(auto_delete_after_days=30)` erases what a finished run stored once it has been idle that many days (1 to 3650): messages, files, reports and the workspace. The run keeps its ids, times, tokens and cost. `None` keeps runs until you delete them, as before. `AccountSettings.auto_delete_after_days` reads it back.
 - `client.agents.create(..., wipe_workspace_on_finish=True)` and `client.agents.update(id, wipe_workspace_on_finish=...)`: the agent's sandbox is deleted as soon as a run stops, so files it wrote do not outlive the run. A follow-up reply starts on a fresh disk. Default off.
 
 ## [4.51.0] - 2026-12-30
